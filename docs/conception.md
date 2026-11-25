@@ -1,6 +1,6 @@
 # Ampli SLO pilotable — dossier de conception
 
-*Export du dossier de conception de travail, état du 8 novembre 2026. Les figures interactives du document d'origine sont remplacées par des liens vers les scripts et les données qui les produisent.*
+*Export du dossier de conception de travail, état du 25 novembre 2026. Les figures interactives du document d'origine sont remplacées par des liens vers les scripts et les données qui les produisent.*
 
 ## Objectif et périmètre
 
@@ -185,6 +185,8 @@ La nomenclature sourcée (80 lignes, tableur joint, avec références, fournisse
 > Nomenclature détaillée et sourcée : [`bom/nomenclature_tete_100W.xlsx`](../bom/nomenclature_tete_100W.xlsx) (générée par [`bom/build_bom.py`](../bom/build_bom.py)) ; prix relevés en novembre 2026 quand une source est citée, estimations sinon.
 
 Le cœur incompressible tient en trois postes : transformateurs, lampes et pots motorisés, environ 640 CHF. Les économies sont ailleurs : regrouper les commandes chez Tube-Town et un seul distributeur électronique (\~80 CHF de port en moins), un capot en bois et tolex au lieu de l'aluminium (\~60 CHF), une peinture maison au lieu du thermolaquage (\~50 CHF). On descend alors vers 1 840 CHF pour la tête, et vers 1 750 CHF avec des CD4051 au lieu des ADG406 pour les réglages de l'entrée.
+
+La liste de commande (bom/commande\_suisse.xlsx) reprend les 666 composants du schéma et les pièces qui n'y figurent pas, avec pour chacun un fournisseur qui livre en Suisse, une référence fabricant quand elle est sûre et un lien ; une feuille par fournisseur sert à remplir les paniers. L'essentiel part chez Mouser, en CHF droits de douane compris et port offert dès 70 CHF : bom/mouser\_import.csv charge ses 194 références d'un coup dans l'outil BOM du site.
 
 Risque d'approvisionnement : un revendeur indique la version 100 kΩ log du RK16812MG comme arrêtée, avec fin de stock. Il faut confirmer la disponibilité des ALPS avant de figer les valeurs, ou qualifier une alternative.
 
@@ -562,6 +564,8 @@ Les fichiers (modèle CadQuery paramétrique, STEP, STL, notes de pilotage CAN) 
 
 La simulation couvre maintenant tout le circuit, alimentation, commutations et bruit compris ; ce qui reste se règle au prototype ou chez les fournisseurs.
 
+- [ ] Potentiomètres motorisés : la série ALPS RK16812MG est arrêtée. Acheter dès maintenant les valeurs encore en stock (10 k log chez Conrad, 100 k log chez Audiophonics, 100 k lin chez DigiKey et Mouser). Le 20 k lin du treble et du presence est introuvable neuf : l'adapter (100 k lin et résistance en parallèle, à simuler comme le mid) ou le trouver d'occasion.
+- [ ] Électrolytiques 10 µF ≥ 550 V introuvables : film 10 µF 630 V à la place, même valeur.
 - [ ] Fixer à l'écoute : l'apport de l'étage supplémentaire (+11 dB simulés), la variante du cold clipper 4,4 k (continu sous mute, ou alternatif sans claquement) et la plage du depth (100 kΩ lin. ou boucle divisée par 10).
 - [ ] Au prototype : polarisation des 6L6GC, stabilité au signal carré sur charge résistive avec presence au minimum, ronflette ; essayer 10 à 33 kΩ en grid stopper de V1B.
 - [ ] Confirmer chez un distributeur ALPS : RK16812MG à 2 pistes en 10 kΩ log, 10 kΩ lin. (Blend), 20 kΩ lin., 100 kΩ lin. et log.

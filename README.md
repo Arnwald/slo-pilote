@@ -17,7 +17,7 @@ Conception en cours. Rien n'est encore construit ni mesuré : tout ce qui suit e
 | Dossier de conception | choix, calculs, résultats de simulation, câblage, mise en route | [`docs/conception.md`](docs/conception.md) |
 | Simulation | modèle ngspice complet (préampli, tone stack, puissance, alimentation réelle, commutations, bruit), TS808 et HM-2, premiers calculs en Python | [`spice/`](spice/), [`sim/`](sim/) |
 | Schéma | KiCad 7, 9 feuilles, 666 composants, vérifié automatiquement contre le modèle SPICE | [`kicad/`](kicad/) |
-| Nomenclature | 77 lignes sourcées, environ 1 900 CHF pour la tête | [`bom/`](bom/) |
+| Nomenclature | 80 lignes sourcées, environ 2 030 CHF pour la tête ; liste de commande complète (666 composants, liens, livraison en Suisse) | [`bom/`](bom/) |
 | Châssis | plans PDF, DXF de découpe laser, rendus | [`mech/`](mech/) |
 | Robot de micro | modèle CadQuery paramétrique, STEP et STL des pièces imprimées, contrôle d'interférence, maquette 3D | [`robot/`](robot/) |
 
@@ -40,7 +40,7 @@ docs/     dossier de conception (export du document de travail)
 spice/    modèle ngspice (tubes.lib, slo.py), TS808 (ts.py), HM-2 (hm2.py), campagne de tests et résultats (res_*.json)
 sim/      premières simulations Python : tone stack, cathode follower, buffer, étage supplémentaire, HP
 kicad/    générateur (kgen.py, slo_sch.py) et vérificateur (check_sch.py) du schéma, projet slo-pilote/, PDF
-bom/      nomenclature sourcée (xlsx) et son générateur
+bom/      nomenclature sourcée (xlsx), liste de commande (commande_suisse.xlsx, mouser_import.csv) et leurs générateurs
 mech/     châssis : géométrie, plans PDF, DXF de découpe, rendus
 robot/    robot de micro : CAO, pièces STEP et STL, contrôles, maquette 3D (web/robot_micro.html)
 tools/    mise en forme de l'export du dossier de conception
@@ -54,6 +54,7 @@ Python 3 avec numpy, scipy, matplotlib, openpyxl, ezdxf et CadQuery ; ngspice 42
 cd spice && python3 run.py od                     # premier contrôle du canal OD ; voir spice/README.md
 cd kicad && python3 slo_sch.py slo-pilote && python3 check_sch.py slo-pilote && python3 bom_sch.py
 cd bom   && python3 build_bom.py                  # formules recalculées à l'ouverture (LibreOffice ou Excel)
+cd bom   && python3 build_commande.py             # liste de commande par fournisseur, depuis kicad/nomenclature_kicad.csv
 cd mech  && python3 render.py && python3 export.py out/rendu_facade.png
 cd robot && python3 robot_cad.py && python3 collide.py && python3 masses.py \
          && python3 build_viewer.py out/meshes.json web/robot_micro.html
