@@ -50,6 +50,10 @@ MODEL_ONLY = re.compile(r"^(V|E|K\d|L[123]$|R[123]w$|Rw\d|Lw\d|Rct$|Cot\d|Rload|
 KNOWN = {
     "Rmdu": "Mid : 10 k log + 3,3 k en parallèle au lieu d'un 2,5 k introuvable en motorisé (≤ 1 dB, mid_test.py)",
     "Rmdd": "idem",
+    "Rtru": "Treble : 100 k lin + 24,9 k entre les extrémités, le 20 k lin n'est plus fabriqué (forme à 0,13 dB, niveau "
+            "rattrapé par le master, treble_presence_test.py)",
+    "Rtrd": "idem",
+    "Rpres": "Presence : 100 k lin + 24,9 k en parallèle, mêmes résistances que le 20 k (0 à 19,9 k)",
     "Cb1": "2 × 470 µF 350 V en série (235 µF) pour 200 µF simulés",
     "Cb2": "2 × 220 µF 350 V en série (110 µF) pour 100 µF simulés",
     "Rbl": "2 × 220 k en série (équilibrage des condensateurs en série)",

@@ -20,8 +20,13 @@ BAN = "Banzai Music (DE)"
 THONK = "Thonk (UK)"
 PIHUT = "The Pi Hut (UK)"
 ROBO = "RobotShop (EU)"
-ELEC = "Distributeur électronique (Mouser, Bürklin, Distrelec…)"
-SHEET = "Découpe laser en ligne (ex. laserteile4you.de) ou atelier local"
+ELEC = "Mouser (mouser.ch)"
+SHEET = "Xometry (xometry.eu) ou atelier local"
+POLOLU = "Pololu (US)"
+CONRAD = "Conrad (conrad.ch)"
+DIGIKEY = "DigiKey (digikey.ch)"
+DIGITEC = "Digitec (digitec.ch)"
+WAVE = "Waveshare (waveshare.com)"
 LOCAL = "Achat local / divers"
 
 R, E = "relevé nov. 2026", "estimation"
@@ -38,12 +43,11 @@ ITEMS = [
     ("Magnétiques", "T3", "Transfo torique 2 × 15 V, 10 VA (±15 V du boîtier d'entrée)", "à choisir", ELEC, "", 1, 15.00, 0.19, "EUR", E,
      "Le 5 V et le robot passent par le module 24 V : ce transfo ne fournit plus que l'analogique"),
 
-    ("Lampes et supports", "V1–V3, V5", "12AX7 / ECC83", "JJ ECC83S", TAD,
-     "https://www.tubeampdoctor.com/en/jj-ecc83s/12ax7-jj-electronic", 4, 17.80, 0.19, "EUR", R, ""),
-    ("Lampes et supports", "V4, V6", "12AU7 / ECC82", "JJ ECC82", TAD, "", 2, 17.80, 0.19, "EUR", E, "Prix supposé égal à l'ECC83S"),
-    ("Lampes et supports", "V7–V10", "6L6GC, quartet appairé", "Engl 6L6GC Matched Quartett", THO,
-     "https://www.thomann.pt/engl_6l6gc_matched_quartett.htm", 1, 149.00, 0.19, "EUR", R,
-     "TVA portugaise affichée ; prix équivalent sur thomann.de à vérifier"),
+    ("Lampes et supports", "V1–V3, V5", "12AX7 / ECC83", "JJ ECC83S", TT, "", 4, 17.80, 0.19, "EUR", E,
+     "17,80 € relevés chez Tube Amp Doctor ; commandées avec le reste chez Tube-Town"),
+    ("Lampes et supports", "V4, V6", "12AU7 / ECC82", "JJ ECC82", TT, "", 2, 17.80, 0.19, "EUR", E, "Prix supposé égal à l'ECC83S"),
+    ("Lampes et supports", "V7–V10", "6L6GC, quartet appairé", "6L6GC matched quartet", TT, "", 1, 149.00, 0.19, "EUR", E,
+     "149 € relevés pour le quartet Engl chez Thomann ; commandé chez Tube-Town"),
     ("Lampes et supports", "", "Support noval châssis", "Belton VT9-ST-C", TT,
      "https://tubetown.net/ttstore/en/socket-noval-belton-vt9-st-c-chassis.html", 6, 1.90, 0.19, "EUR", R, ""),
     ("Lampes et supports", "", "Support octal châssis", "Belton VT8", TT,
@@ -53,8 +57,11 @@ ITEMS = [
     ("Alimentation HT", "C101, C102", "Électrolytique 470 µF 350 V (B+1, deux en série)", "F&T 470/350", TT, "", 2, 12.00, 0.19, "EUR", E, ""),
     ("Alimentation HT", "C103, C104", "Électrolytique 220 µF 350 V (B+2, deux en série)", "F&T 220/350 axial", TT,
      "https://www.tubetown.net/ttstore/en/f-t-220-f-350-volt-axial.html", 2, 6.65, 0.19, "EUR", R, ""),
-    ("Alimentation HT", "C105–C110", "Électrolytique ≥ 550 V : 3 × 47 µF, 3 × 10 µF (B+3 à B+5, cellules dédiées)", "F&T", TT, "", 6, 6.00,
-     0.19, "EUR", E, "Lampes froides, ces nœuds montent vers 535 V : 550 V minimum, ou 2 condensateurs 350 V en série"),
+    ("Alimentation HT", "C105–C107", "Électrolytique 47 µF 550 V (B+3 à B+5)", "TAD MECAP47-550", TAD,
+     "https://www.tubeampdoctor.com/en/electrolytic-capacitor-for-marshall-47uf-at-550v-pcb-mount", 3, 12.60, 0.19, "EUR", R,
+     "Lampes froides, ces nœuds montent vers 535 V : 550 V minimum"),
+    ("Alimentation HT", "C108–C110", "Film 10 µF 630 V (cellules dédiées), à la place d'électrolytiques 550 V introuvables", "MKP radial", ELEC,
+     "", 3, 8.00, 0.0, "EUR", E, ""),
     ("Alimentation HT", "R124, R128, C113, C114", "Surélévation des filaments (+62 V, +99 V) : 2 × 330 k 3 W, 47 µF 100 V et 160 V",
      "", TT, "", 1, 5.00, 0.19, "EUR", E, "Le TT-SLO100 a des enroulements 6,3 V à point milieu : pas de point milieu artificiel"),
     ("Alimentation HT", "D101–D105", "Diodes UF4007 (HT) et 1N4007 (polarisation)", "", TT, "", 5, 0.15, 0.19, "EUR", E, ""),
@@ -81,35 +88,40 @@ ITEMS = [
      "https://tubetown.net/ttstore/en/components-10662/parts-for-amps/turrets-eyeletts-boards/tt-ez-boards", 1, 7.30, 0.19, "EUR", R,
      "Alimentation"),
 
-    ("Commandes motorisées", "RV201–RV307, RV802", "Pot motorisé ALPS RK16812MG, 2 pistes (100 k log ×3, 100 k lin ×3, 20 k lin ×2, 10 k log ×1, 10 k lin ×1 pour le Blend)",
-     "RK16812MG", AUD,
+    ("Commandes motorisées", "RV201, RV202, RV301, RV306, RV307", "Pot motorisé ALPS RK16812MG 100 k lin, 2 pistes (gains, treble, presence, depth)",
+     "RK16812MG099", DIGIKEY, "https://www.digikey.ch/en/products/detail/alps-alpine/RK16812MG099/21721526", 5, 19.00, 0.0, "CHF", E,
+     "Série arrêtée, stock restant ; 31,75 CAD relevés sur digikey.ca. Treble et presence avec 24,9 k en parallèle"),
+    ("Commandes motorisées", "RV302, RV304, RV305", "Pot motorisé ALPS RK16812MG 100 k log (bass, masters)", "RK16812MG 100KDX2", AUD,
      "https://www.audiophonics.fr/en/potentiometres-potentiometre-alps/alps-rk16812mg-2-way-motorized-potentiometer-d-log-100k-p-5028.html",
-     10, 15.90, 0.20, "EUR", R, "12,90 à 15,90 € chez Audiophonics selon valeur et stock ; 27,79 € chez Bürklin. "
-     "Mid : 10 k log avec 3,3 k en parallèle (à 1 dB près d'un 2,5 k), la seconde piste sert de capteur"),
-    ("Commandes motorisées", "", "Boutons aluminium, axe 6 mm", "", LOCAL, "", 11, 4.00, 0.19, "EUR", E, "10 pots et l'encodeur"),
+     3, 12.90, 0.20, "EUR", R, "Derniers exemplaires"),
+    ("Commandes motorisées", "RV303, RV802", "Pot motorisé ALPS RK16812MG 10 k log (mid, Blend)", "RK16812MG 10KDX2", CONRAD,
+     "https://www.conrad.ch/de/p/alps-rk16812mg-10kdx2-motor-potentiometer-staubdicht-stereo-0-05-w-10-k-1-st-442056.html",
+     2, 16.60, 0.0, "CHF", R, "Prix hors TVA ; mid avec 3,3 k en parallèle"),
+    ("Commandes motorisées", "", "Boutons aluminium, axe 6 mm", "", TT, "", 11, 4.00, 0.19, "EUR", E, "10 pots et l'encodeur"),
 
     ("Commutation (LDR)", "", "Optocoupleur LED/LDR Xvive VTL5C1", "Xvive VTL5C1", ED,
      "https://electricdruid.net/product/xvive-vtl5c1/", 16, 4.95, 0.0, "GBP", R, "14 en service + 2 de réserve ; prix hors TVA ; aussi chez Tube-Town"),
     ("Commutation (LDR)", "U708–U710", "Pilote ULN2803 + résistances", "ULN2803A (DIP-18)", ELEC, "", 3, 1.00, 0.19, "EUR", E, ""),
     ("Commutation (LDR)", "U706, U707", "Extenseur 16 E/S I²C", "MCP23017-E/SP (DIP-28)", ELEC, "", 2, 1.50, 0.19, "EUR", E, ""),
 
-    ("Pilotage", "A601", "Raspberry Pi 4 modèle B, 2 Go (contrôleur unique, Ethernet intégré)", "RPI4-MODBP-2GB", BUE,
-     "https://www.buerklin.com/en/p/raspberry-pi/single-board-computer/rpi4-modbp-2gb/64S3341", 1, 58.83, 0.19, "EUR", R,
-     "Wi-Fi et Bluetooth désactivés, système en lecture seule, refroidissement passif"),
-    ("Pilotage", "", "Carte microSD d'endurance 16 Go", "", LOCAL, "", 1, 15.00, 0.19, "EUR", E, ""),
-    ("Pilotage", "A602", "HAT CAN (MCP2515 + SN65HVD230) pour le robot de micro", "Waveshare RS485 CAN HAT", PIHUT,
-     "https://thepihut.com/products/rs485-can-hat-for-raspberry-pi", 1, 12.60, 0.20, "GBP", R, "Prix soldé ; partie RS485 inutilisée"),
-    ("Pilotage", "U701–U705", "Contrôleur double de moteurs CC, I²C (pots motorisés)", "Pololu Motoron M2T256, picots soudés", ROBO,
-     "https://eu.robotshop.com/products/pololu-motoron-m2t256-dual-i2c-motor-controller-header-pins-soldered", 5, 21.68, 0.20, "EUR", R,
-     "Prix soldé, 29,90 € au prix normal"),
-    ("Pilotage", "U609", "Régulateur abaisseur 5 V 3,2 A (alimentation du Pi)", "Pololu D36V28F5", ROBO, "", 1, 16.00, 0.20, "EUR", E, ""),
+    ("Pilotage", "A601", "Raspberry Pi 4 modèle B, 2 Go (contrôleur unique, Ethernet intégré)", "Raspberry Pi 4 2G Model B", DIGITEC,
+     "https://www.digitec.ch/en/s1/product/raspberry-pi-4-2g-model-b-armv8-development-boards-kits-11267870", 1, 55.00, 0.081, "CHF", E,
+     "58,83 € relevés chez Bürklin ; Wi-Fi et Bluetooth désactivés, système en lecture seule"),
+    ("Pilotage", "", "Carte microSD d'endurance 16 Go", "", DIGITEC, "", 1, 15.00, 0.081, "CHF", E, ""),
+    ("Pilotage", "A602", "HAT CAN (MCP2515 + SN65HVD230) pour le robot de micro", "Waveshare RS485 CAN HAT", WAVE,
+     "https://www.waveshare.com/rs485-can-hat.htm", 1, 12.00, 0.0, "EUR", E, "10,90 € TTC relevés chez BerryBase ; partie RS485 inutilisée"),
+    ("Pilotage", "U701–U705", "Contrôleur double de moteurs CC, I²C (pots motorisés)", "Pololu Motoron M2T256, picots soudés", POLOLU,
+     "https://www.pololu.com/product/5064", 5, 20.50, 0.0, "EUR", E, "22,95 $ pièce par 5 chez Pololu"),
+    ("Pilotage", "U609", "Régulateur abaisseur 5 V 3,2 A (alimentation du Pi)", "Pololu D36V28F5", POLOLU, "https://www.pololu.com/product/3782",
+     1, 15.00, 0.0, "EUR", E, ""),
     ("Pilotage", "U610, U611", "CAN 8 voies 12 bits SPI (pistes capteur, bias, enveloppe du gate)", "MCP3208-CI/P (DIP-16)", ELEC, "", 2,
      4.50, 0.19, "EUR", E, ""),
     ("Pilotage", "U612, U613", "CNA double 12 bits SPI (VCA, seuil et fondu du gate)", "MCP4822-E/P (DIP-8)", ELEC, "", 2, 3.00, 0.19,
      "EUR", E, ""),
     ("Pilotage", "U614–U616, J606, J901", "Registres des commandes de l'entrée, embases IDC 2 × 13 et nappe", "3 × 74HC595N", ELEC, "", 1,
      6.00, 0.19, "EUR", E, ""),
-    ("Pilotage", "", "Écran 2,4\" SPI", "TFT ST7789", LOCAL, "", 1, 10.00, 0.19, "EUR", E, ""),
+    ("Pilotage", "", "Écran 2,4\" SPI", "Waveshare 2.4inch LCD Module", WAVE, "https://www.waveshare.com/2.4inch-lcd-module.htm", 1, 10.00,
+     0.0, "EUR", E, ""),
     ("Pilotage", "", "Encodeur rotatif à poussoir", "EC11", ELEC, "", 1, 1.50, 0.19, "EUR", E, ""),
     ("Pilotage", "", "Interface MIDI (6N138 + passifs)", "", ELEC, "", 1, 3.00, 0.19, "EUR", E, ""),
     ("Pilotage", "U601–U603", "LM7815, LM7915, module abaisseur 5 V, redresseur et filtrage", "", ELEC, "", 1, 12.00, 0.19, "EUR", E, ""),
@@ -120,8 +132,8 @@ ITEMS = [
      "EUR", E, "Plaque à pastilles ou circuit imprimé traversant commandé nu"),
     ("Pilotage", "", "Boîtier de blindage", "", LOCAL, "", 1, 8.00, 0.19, "EUR", E, ""),
 
-    ("Boîtier d'entrée et gate", "U802, U808", "Quadruple VCA (mélange TS / HM-2 ; noise gate)", "Alfa AS2164 (DIP-16)", THONK,
-     "https://www.thonk.co.uk/shop/as2164/", 2, 5.75, 0.0, "GBP", R, "Prix hors TVA ; brochage SSM2164 / V2164"),
+    ("Boîtier d'entrée et gate", "U802, U808", "Quadruple VCA (mélange TS / HM-2 ; noise gate)", "Alfa AS2164 (DIP-16)", ED,
+     "https://electricdruid.net/product/as2164-quad-vca/", 2, 5.75, 0.0, "GBP", E, "5,75 £ hors TVA relevés chez Thonk ; brochage SSM2164 / V2164"),
     ("Boîtier d'entrée et gate", "U503, U505–U507", "Ampli op double 4558 (TS808, clone HM-2)", "NJM4558D", ELEC, "", 4, 0.60, 0.19, "EUR",
      E, ""),
     ("Boîtier d'entrée et gate", "U501, U801, U803, U807", "Ampli op double faible bruit", "OPA2134PA", ELEC, "", 4, 4.00, 0.19, "EUR", E,
@@ -156,18 +168,18 @@ ITEMS = [
     ("Connectique et façade", "", "Porte-fusible HT + jeu de fusibles", "", TT, "", 1, 5.00, 0.19, "EUR", E, ""),
     ("Connectique et façade", "", "Interrupteurs Power et Standby 250 V", "", TT, "", 2, 4.00, 0.19, "EUR", E, ""),
     ("Connectique et façade", "", "Embases MIDI DIN 5 format D", "", ELEC, "", 2, 4.00, 0.19, "EUR", E, ""),
-    ("Connectique et façade", "", "Traversée RJ45 format D (Ethernet)", "Neutrik NE8FDP", THO, "", 1, 9.00, 0.19, "EUR", E, ""),
+    ("Connectique et façade", "", "Traversée RJ45 format D (Ethernet)", "Neutrik NE8FDP", ELEC, "", 1, 9.00, 0.0, "EUR", E, ""),
     ("Connectique et façade", "J605, F602", "Embase M12 code A 5 points (robot) et fusible réarmable 2,5 A", "", ELEC, "", 1, 12.00, 0.19,
      "EUR", E, "Brochage CANopen : CAN et 24 V sur un seul câble"),
-    ("Connectique et façade", "", "Traversée USB format D", "Neutrik NAUSB-W", BUE,
-     "https://buerklin.com/en/p/neutrik/adapter-for-d-sub-connectors-usb-connectors-pc-connectors/nausb-w/73F1084", 1, 7.71, 0.19, "EUR", R, ""),
+    ("Connectique et façade", "", "Traversée USB format D", "Neutrik NAUSB-W", ELEC, "", 1, 7.71, 0.19, "EUR", E,
+     "7,71 € relevés chez Bürklin"),
 
     ("Mécanique", "", "Châssis acier 1,5 mm, découpe + 6 plis", "chassis_developpe.dxf", SHEET, "", 1, 95.00, 0.19, "EUR", E,
      "Faire un devis en ligne avec le DXF"),
     ("Mécanique", "", "Capot alu 2 mm en U + fond", "capot_developpe.dxf, fond.dxf", SHEET, "", 1, 110.00, 0.19, "EUR", E,
      "Variante bois + tolex, comme le Randall Satan : ~50 €"),
     ("Mécanique", "", "Thermolaquage noir (châssis + capot)", "", LOCAL, "", 1, 60.00, 0.081, "CHF", E, "Atelier local"),
-    ("Mécanique", "", "Tôle perforée noire, 2 panneaux", "grille_x2.dxf", LOCAL, "", 1, 25.00, 0.19, "EUR", E, ""),
+    ("Mécanique", "", "Tôle perforée noire, 2 panneaux", "grille_x2.dxf", SHEET, "", 1, 25.00, 0.19, "EUR", E, ""),
     ("Mécanique", "", "Entretoises, vis, écrous à sertir, rivets", "", TT, "", 1, 20.00, 0.19, "EUR", E, ""),
     ("Mécanique", "", "Poignée + pieds + équerres", "", LOCAL, "", 1, 25.00, 0.19, "EUR", E, ""),
 
@@ -180,8 +192,9 @@ ITEMS = [
     ("Baffle 4×12 (hors tête)", "", "Habillage, tissu, coins, poignées, plaque jack", "", LOCAL, "", 1, 70.00, 0.19, "EUR", E, ""),
 ]
 
-SHIPPING = [  # supplier, CHF estimate for shipping + Swiss clearance fee
-    (TT, 35), (TAD, 20), (THO, 15), (AUD, 20), (ED, 15), (ELEC, 20), (BUE, 15), (THONK, 15), (PIHUT, 15), (ROBO, 20),
+SHIPPING = [  # supplier, CHF estimate for shipping + Swiss clearance fee (the head only)
+    (ELEC, 0), (TT, 35), (TAD, 20), (POLOLU, 25), (ED, 15), (CONRAD, 9), (AUD, 20), (DIGIKEY, 15), (DIGITEC, 0), (WAVE, 15),
+    (SHEET, 30),
 ]
 
 FONT = "Arial"
@@ -296,8 +309,8 @@ sy.cell(row=row, column=1, value="Tête : composants, en CHF").font = BLACK
 c = sy.cell(row=row, column=2, value=f"=B{net_row}*{EUR_CHF}")
 c.number_format, c.font = NUM0, BLACK
 row += 1
-sy.cell(row=row, column=1, value="+ TVA suisse à l'importation, achats à l'étranger (CHF)").font = BLACK
-c = sy.cell(row=row, column=2, value=f'=SUMIFS(Nomenclature!$L$2:$L${last},Nomenclature!$J$2:$J${last},"<>CHF",Nomenclature!$A$2:$A${last},"<>Baffle 4×12 (hors tête)")*{EUR_CHF}*{VAT_CH}')
+sy.cell(row=row, column=1, value="+ TVA suisse 8,1 % (à l'import, ou comprise dans le prix suisse)").font = BLACK
+c = sy.cell(row=row, column=2, value=f'=B{chf_row}*{VAT_CH}')
 c.number_format, c.font = NUM0, BLACK
 vat_row = row
 row += 1
@@ -316,7 +329,7 @@ c.number_format, c.font = NUM0, BLACK
 cab_net = row
 row += 1
 sy.cell(row=row, column=1, value="Baffle 4×12, total estimé (CHF)").font = BOLD
-c = sy.cell(row=row, column=2, value=f'=B{cab_net}*{EUR_CHF}+SUMIFS(Nomenclature!$L$2:$L${last},Nomenclature!$J$2:$J${last},"<>CHF",Nomenclature!$A$2:$A${last},"Baffle 4×12 (hors tête)")*{EUR_CHF}*{VAT_CH}')
+c = sy.cell(row=row, column=2, value=f'=B{cab_net}*{EUR_CHF}*(1+{VAT_CH})')
 c.number_format, c.font = NUM0, BOLD
 cab_total = row
 row += 1

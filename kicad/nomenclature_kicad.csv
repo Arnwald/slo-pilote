@@ -106,13 +106,13 @@ PT_SLO;tête;PT_SLO;TT-SLO100;1;T101
 Pot motorisé ALPS RK16812MG;tête;ALPS_2G;100k lin (Depth);1;RV307
 Pot motorisé ALPS RK16812MG;tête;ALPS_2G;100k lin (Normal Gain);1;RV202
 Pot motorisé ALPS RK16812MG;tête;ALPS_2G;100k lin (OD Gain);1;RV201
+Pot motorisé ALPS RK16812MG;tête;ALPS_2G;100k lin (Presence);1;RV306
+Pot motorisé ALPS RK16812MG;tête;ALPS_2G;100k lin (Treble);1;RV301
 Pot motorisé ALPS RK16812MG;tête;ALPS_2G;100k log (Bass);1;RV302
 Pot motorisé ALPS RK16812MG;tête;ALPS_2G;100k log (Master Normal);1;RV305
 Pot motorisé ALPS RK16812MG;tête;ALPS_2G;100k log (Master OD);1;RV304
 Pot motorisé ALPS RK16812MG;Commandes;ALPS_2G;10k lin (Blend);1;RV802
 Pot motorisé ALPS RK16812MG;tête;ALPS_2G;10k log (Mid);1;RV303
-Pot motorisé ALPS RK16812MG;tête;ALPS_2G;20k lin (Presence);1;RV306
-Pot motorisé ALPS RK16812MG;tête;ALPS_2G;20k lin (Treble);1;RV301
 Q_NPN;Boîtier d'entrée;Q_NPN;BC550C;1;Q501
 Q_PNP;Boîtier d'entrée;Q_PNP;BC560C;1;Q502
 RN_SIP9;Commandes de l'entrée;RN_SIP9;100k ×8;3;RN901 RN902 RN903
@@ -249,6 +249,7 @@ Résistance couche métal 1/2 W 1 %;tête;R;1k;1;R307
 Résistance couche métal 1/2 W 1 %;tête;R;2.2M;2;R216 R234
 Résistance couche métal 1/2 W 1 %;tête;R;2.2k;6;R111 R215 R402 R412 R422 R432
 Résistance couche métal 1/2 W 1 %;tête;R;220k;4;R203 R236 R237 R301
+Résistance couche métal 1/2 W 1 %;tête;R;24.9k;2;R318 R319
 Résistance couche métal 1/2 W 1 %;tête;R;3.3k;2;R226 R317
 Résistance couche métal 1/2 W 1 %;tête;R;3.9k;1;R233
 Résistance couche métal 1/2 W 1 %;tête;R;300k;1;R302

@@ -1,6 +1,6 @@
 {
  "structure": [],
- "spice_ok": 168,
+ "spice_ok": 165,
  "spice_tol": [
   "Cb3 40u → C105 47µ 550 V (+18 %)",
   "Rat1 94000 → R210 91k (-3 %)",
@@ -16,8 +16,11 @@
   "Cb1 : 2 × 470 µF 350 V en série (235 µF) pour 200 µF simulés",
   "Rbl : 2 × 220 k en série (équilibrage des condensateurs en série)",
   "Cb2 : 2 × 220 µF 350 V en série (110 µF) pour 100 µF simulés",
+  "Rtru : Treble : 100 k lin + 24,9 k entre les extrémités, le 20 k lin n'est plus fabriqué (forme à 0,13 dB, niveau rattrapé par le master, treble_presence_test.py)",
+  "Rtrd : idem",
   "Rmdu : Mid : 10 k log + 3,3 k en parallèle au lieu d'un 2,5 k introuvable en motorisé (≤ 1 dB, mid_test.py)",
-  "Rmdd : idem"
+  "Rmdd : idem",
+  "Rpres : Presence : 100 k lin + 24,9 k en parallèle, mêmes résistances que le 20 k (0 à 19,9 k)"
  ],
  "model_only": [
   "Vs1",
@@ -52,7 +55,7 @@
   "Rload"
  ],
  "kicad_extra": [],
- "n_parts": 666,
+ "n_parts": 668,
  "n_nets": 574,
  "global_nets": [
   "+5V_PI",
@@ -148,5 +151,5 @@
   "V9_K",
   "W1_DQ"
  ],
- "kicad_extra_count": 535
+ "kicad_extra_count": 537
 }

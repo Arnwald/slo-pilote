@@ -160,9 +160,8 @@ POTS = {  # value -> supplier, reference, link, note
                  "à confirmer)"),
     "100k lin": (DIGIKEY, "ALPS RK16812MG099",
                  "https://www.digikey.ch/en/products/detail/alps-alpine/RK16812MG099/21721526",
-                 "Obsolète, stock restant (10 pièces relevées) ; aussi sur mouser.ch"),
-    "20k lin": ("À trouver", "ALPS RK16812MG 20 k lin", mouser("RK16812MG"),
-                "Introuvable neuf (série arrêtée) : voir la remarque en tête de liste"),
+                 "Obsolète, stock restant (10 pièces relevées pour 5 nécessaires) ; aussi sur mouser.ch. Treble et presence : "
+                 "avec 24,9 k en parallèle (R318, R319) à la place du 20 k lin qui n'existe plus"),
 }
 
 
@@ -478,9 +477,9 @@ def main():
          "sur le site du fournisseur.", False),
         ("À traiter avant de commander (lignes surlignées) :", True),
         ("1. Les potentiomètres motorisés ALPS RK16812MG sont arrêtés : stock restant chez Conrad (10 k log), Audiophonics "
-         "(100 k log, derniers exemplaires), DigiKey et Mouser (100 k lin et log, fin de vie). Le 20 k lin (treble et "
-         "presence) est introuvable neuf : il faut soit l'adapter (un 100 k lin avec une résistance en parallèle, comme le "
-         "mid, à vérifier en simulation), soit le chercher d'occasion. Commander les autres sans tarder.", False),
+         "(100 k log, derniers exemplaires), DigiKey et Mouser (100 k lin, fin de vie). Le 20 k lin du treble et du presence "
+         "n'existant plus, ce sont des 100 k lin avec 24,9 k en parallèle (spice/treble_presence_test.py). À commander sans "
+         "tarder.", False),
         ("2. Pas d'électrolytique 10 µF ≥ 550 V au catalogue : film 10 µF 630 V, ou 20 µF 550 V de TAD si l'on accepte la "
          "valeur double.", False),
         ("3. 1N34A : à vérifier chez Mouser, sinon Tayda.", False),

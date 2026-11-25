@@ -16,8 +16,8 @@ Conception en cours. Rien n'est encore construit ni mesuré : tout ce qui suit e
 |---|---|---|
 | Dossier de conception | choix, calculs, résultats de simulation, câblage, mise en route | [`docs/conception.md`](docs/conception.md) |
 | Simulation | modèle ngspice complet (préampli, tone stack, puissance, alimentation réelle, commutations, bruit), TS808 et HM-2, premiers calculs en Python | [`spice/`](spice/), [`sim/`](sim/) |
-| Schéma | KiCad 7, 9 feuilles, 666 composants, vérifié automatiquement contre le modèle SPICE | [`kicad/`](kicad/) |
-| Nomenclature | 80 lignes sourcées, environ 2 030 CHF pour la tête ; liste de commande complète (666 composants, liens, livraison en Suisse) | [`bom/`](bom/) |
+| Schéma | KiCad 7, 9 feuilles, 668 composants, vérifié automatiquement contre le modèle SPICE | [`kicad/`](kicad/) |
+| Nomenclature | 83 lignes sourcées, environ 2 120 CHF pour la tête ; liste de commande complète (668 composants, liens, livraison en Suisse) | [`bom/`](bom/) |
 | Châssis | plans PDF, DXF de découpe laser, rendus | [`mech/`](mech/) |
 | Robot de micro | modèle CadQuery paramétrique, STEP et STL des pièces imprimées, contrôle d'interférence, maquette 3D | [`robot/`](robot/) |
 

@@ -180,13 +180,13 @@ Le châssis repose sur le fond, tenu par 4 vis M4 à travers les retours de ses 
 
 ## Estimation du coût
 
-La nomenclature sourcée (80 lignes, tableur joint, avec références, fournisseurs et liens) donne environ 1 620 CHF de composants pour la tête. Avec la TVA suisse à l'import (\~130 CHF), le port et le dédouanement de dix fournisseurs (\~190 CHF) et 5 % d'imprévus, on arrive vers 2 030 CHF, contre 1 680 CHF pour la révision 0.1 : le Raspberry Pi, les Motoron, le clone de HM-2, les VCA et les multiplexeurs des réglages de l'entrée coûtent environ 350 CHF de plus que le NUCLEO et l'entrée à potentiomètres numériques. Le baffle 4×12 en Eminence Karnivore (198 € pièce chez Thomann) ajoute environ 810 CHF, ou 710 CHF avec 2 Karnivore et 2 Vintage 30. Les prix des postes principaux sont relevés en novembre 2026, les autres estimés ; 1 € est compté 0,94 CHF, à ajuster.
+La nomenclature sourcée (83 lignes, tableur joint, avec références, fournisseurs et liens) donne environ 1 700 CHF de composants pour la tête. Avec la TVA suisse (\~140 CHF, à l'import ou comprise dans les prix suisses), le port et le dédouanement d'onze fournisseurs (\~185 CHF) et 5 % d'imprévus, on arrive vers 2 120 CHF, contre 1 680 CHF pour la révision 0.1 : le Raspberry Pi, les Motoron, le clone de HM-2, les VCA et les multiplexeurs des réglages de l'entrée coûtent environ 440 CHF de plus que le NUCLEO et l'entrée à potentiomètres numériques. Le baffle 4×12 en Eminence Karnivore (198 € pièce chez Thomann) ajoute environ 820 CHF, ou 720 CHF avec 2 Karnivore et 2 Vintage 30. Les prix des postes principaux sont relevés en novembre 2026, les autres estimés ; 1 € est compté 0,94 CHF, à ajuster.
 
 > Nomenclature détaillée et sourcée : [`bom/nomenclature_tete_100W.xlsx`](../bom/nomenclature_tete_100W.xlsx) (générée par [`bom/build_bom.py`](../bom/build_bom.py)) ; prix relevés en novembre 2026 quand une source est citée, estimations sinon.
 
-Le cœur incompressible tient en trois postes : transformateurs, lampes et pots motorisés, environ 640 CHF. Les économies sont ailleurs : regrouper les commandes chez Tube-Town et un seul distributeur électronique (\~80 CHF de port en moins), un capot en bois et tolex au lieu de l'aluminium (\~60 CHF), une peinture maison au lieu du thermolaquage (\~50 CHF). On descend alors vers 1 840 CHF pour la tête, et vers 1 750 CHF avec des CD4051 au lieu des ADG406 pour les réglages de l'entrée.
+Le cœur incompressible tient en trois postes : transformateurs, lampes et pots motorisés, environ 660 CHF. Les économies sont ailleurs : regrouper les commandes chez Tube-Town et un seul distributeur électronique (\~80 CHF de port en moins), un capot en bois et tolex au lieu de l'aluminium (\~60 CHF), une peinture maison au lieu du thermolaquage (\~50 CHF). On descend alors vers 1 930 CHF pour la tête, et vers 1 840 CHF avec des CD4051 au lieu des ADG406 pour les réglages de l'entrée.
 
-La liste de commande (bom/commande\_suisse.xlsx) reprend les 666 composants du schéma et les pièces qui n'y figurent pas, avec pour chacun un fournisseur qui livre en Suisse, une référence fabricant quand elle est sûre et un lien ; une feuille par fournisseur sert à remplir les paniers. L'essentiel part chez Mouser, en CHF droits de douane compris et port offert dès 70 CHF : bom/mouser\_import.csv charge ses 194 références d'un coup dans l'outil BOM du site.
+La liste de commande (bom/commande\_suisse.xlsx) reprend les 668 composants du schéma et les pièces qui n'y figurent pas, avec pour chacun un fournisseur qui livre en Suisse, une référence fabricant quand elle est sûre et un lien ; une feuille par fournisseur sert à remplir les paniers. L'essentiel part chez Mouser, en CHF droits de douane compris et port offert dès 70 CHF : bom/mouser\_import.csv charge ses 195 références d'un coup dans l'outil BOM du site.
 
 Risque d'approvisionnement : un revendeur indique la version 100 kΩ log du RK16812MG comme arrêtée, avec fin de stock. Il faut confirmer la disponibilité des ALPS avant de figer les valeurs, ou qualifier une alternative.
 
@@ -427,7 +427,7 @@ Le modèle a aussi gagné la capacité de bobinage du transfo de sortie (470 pF 
 
 ## Schéma KiCad
 
-Le schéma complet est dessiné en KiCad : 9 feuilles et 666 composants, générés par script et vérifiés contre la simulation. Les 168 éléments du modèle SPICE s'y retrouvent avec les mêmes nœuds et la même valeur, à la série normalisée près (huit écarts de 3 à 18 %) ; la TS et la HM-2 ont leurs propres modèles, et les échelles de leurs réglages sortent de spice/steps.py. Tout est publié sur [GitHub](https://github.com/Arnwald/slo-pilote) sous licence CERN-OHL-S v2.
+Le schéma complet est dessiné en KiCad : 9 feuilles et 668 composants, générés par script et vérifiés contre la simulation. Les éléments du modèle SPICE s'y retrouvent avec les mêmes nœuds et la même valeur, à la série normalisée près (huit écarts de 3 à 18 %), sauf les écarts voulus listés plus bas ; la TS et la HM-2 ont leurs propres modèles, et les échelles de leurs réglages sortent de spice/steps.py. Tout est publié sur [GitHub](https://github.com/Arnwald/slo-pilote) sous licence CERN-OHL-S v2.
 
 | Feuille | Contenu |
 | --- | --- |
@@ -450,6 +450,7 @@ Le dessin a corrigé plusieurs points :
 - Le TT-SLO100 a une prise de polarisation à 60 V et des enroulements de chauffage à point milieu. La polarisation se règle de −43 à −66 V, et les points milieux vont aux références de +62 et +99 V.
 - Le 5 V des moteurs et le robot passent par un module secteur 24 V. Le petit transfo de pilotage (2 × 15 V, 10 VA) ne fournit plus que les ±15 V analogiques, avec de la marge pour le 7815.
 - Le mid devient un RK16812MG 10 kΩ log avec 3,3 kΩ en parallèle, à 1 dB près des courbes d'un 2,5 kΩ.
+- Le treble et le presence passent sur des 100 kΩ lin avec 24,9 kΩ en parallèle, le 20 kΩ lin n'étant plus fabriqué. Pour le presence, monté en résistance variable, les valeurs couvertes sont les mêmes (0 à 19,9 kΩ) ; seule la résolution près du maximum de presence baisse (1 dB pour 0,5 % de course, contre 0,16 dB). Pour le treble, chaque position reste à 0,13 dB de la forme d'une courbe du 20 kΩ (0,33 dB aux autres réglages de bass et mid) ; le curseur, plus impédant, perd jusqu'à 2,4 dB de niveau dans la charge des masters, que le logiciel rattrape en montant le master d'autant (spice/treble\_presence\_test.py).
 - Sens des pots : la broche 1 est l'extrémité anti-horaire. Bass et depth vont entre 1 et le curseur, presence entre 3 et le curseur, pour que tout augmente en tournant à droite.
 - Les découplages de cathode passent en film 63 V au lieu d'électrolytiques.
 - Les nœuds du tone stack et du Tube Screamer portaient le même préfixe, qu'une étiquette globale aurait reliés : ceux du tone stack s'appellent désormais STK.
@@ -564,7 +565,7 @@ Les fichiers (modèle CadQuery paramétrique, STEP, STL, notes de pilotage CAN) 
 
 La simulation couvre maintenant tout le circuit, alimentation, commutations et bruit compris ; ce qui reste se règle au prototype ou chez les fournisseurs.
 
-- [ ] Potentiomètres motorisés : la série ALPS RK16812MG est arrêtée. Acheter dès maintenant les valeurs encore en stock (10 k log chez Conrad, 100 k log chez Audiophonics, 100 k lin chez DigiKey et Mouser). Le 20 k lin du treble et du presence est introuvable neuf : l'adapter (100 k lin et résistance en parallèle, à simuler comme le mid) ou le trouver d'occasion.
+- [ ] Potentiomètres motorisés : la série ALPS RK16812MG est arrêtée. Acheter dès maintenant les valeurs encore en stock : 5 × 100 k lin (DigiKey, Mouser), 3 × 100 k log (Audiophonics), 2 × 10 k log (Conrad). Le treble et le presence utilisent des 100 k lin avec 24,9 k en parallèle.
 - [ ] Électrolytiques 10 µF ≥ 550 V introuvables : film 10 µF 630 V à la place, même valeur.
 - [ ] Fixer à l'écoute : l'apport de l'étage supplémentaire (+11 dB simulés), la variante du cold clipper 4,4 k (continu sous mute, ou alternatif sans claquement) et la plage du depth (100 kΩ lin. ou boucle divisée par 10).
 - [ ] Au prototype : polarisation des 6L6GC, stabilité au signal carré sur charge résistive avec presence au minimum, ronflette ; essayer 10 à 33 kΩ en grid stopper de V1B.

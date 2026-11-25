@@ -44,6 +44,7 @@ Prérequis : ngspice (≥ 42), Python 3 avec numpy. Chaque script se lance depui
 | `psu_test.py <cas>` | alimentation réelle : tensions, ondulation par nœud, ronflette au HP, affaissement à pleine puissance | `res_psu_*.json` |
 | `modes_test.py <test>` | chaque mode commutable : réponse petit signal au HP, niveau et distorsion à 100 Hz et 1 kHz | `res_modes_*.json` |
 | `depth_test.py` | réseaux depth et presence, de l'entrée du déphaseur au HP sur charge de HP | `res_depth.json` |
+| `treble_presence_test.py` | treble et presence sur un 100 k lin avec 24,9 k en parallèle (le 20 k lin n'est plus fabriqué) : forme, niveau, résolution | `treble_presence_result.txt` |
 | `pops_test.py <cas>` | claquements de commutation, LDR et relais dynamiques, séquence de mute | `res_pops_*.json` |
 | `noise_test.py` | bruit thermique et de grenaille, contributeurs principaux | `res_noise.json` |
 | `ts_test.py` | Tube Screamer : réseau de gain, recalage du tone, grand signal | `res_ts.json` |

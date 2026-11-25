@@ -29,7 +29,7 @@ python3 check_sch.py slo-pilote   # contrôle de structure + comparaison au mod�
 python3 bom_sch.py                # nomenclature exacte par valeur -> nomenclature_kicad.csv
 ```
 
-Résultat du contrôle (`check_result.json`, `check_result.txt`) : 666 composants, 574 nœuds, aucune broche isolée, toutes les unités placées ;
+Résultat du contrôle (`check_result.json`, `check_result.txt`) : 668 composants, 574 nœuds, aucune broche isolée, toutes les unités placées ;
 les 168 éléments du modèle SPICE (`spice/slo.py`, variante `mod`, alimentation réelle, polarisation individuelle) sont
 retrouvés avec les mêmes nœuds et la même valeur à la série normalisée près (8 écarts de 3 à 18 %, listés). Le modèle est appelé avec
 `gate_buf=True` : la VCA du gate y est un tampon idéal de gain 1 entre `PI_IN` et `PI_DRV`. Écarts voulus :
@@ -37,7 +37,11 @@ retrouvés avec les mêmes nœuds et la même valeur à la série normalisée pr
 - B+1 = 2 × 470 µF en série (235 µF, 200 µF simulés), B+2 = 2 × 220 µF en série (110 µF, 100 µF simulés), avec leurs
   résistances d'équilibrage ;
 - Mid : un ALPS 10 k log à deux pistes avec 3,3 k en parallèle remplace le 2,5 k (aucun pot motorisé de cette valeur) ;
-  chaque position reste à 1 dB d'une courbe du 2,5 k (`spice/mid_test.py`), et les extrémités sont identiques.
+  chaque position reste à 1 dB d'une courbe du 2,5 k (`spice/mid_test.py`), et les extrémités sont identiques ;
+- Treble et presence : le 20 k lin n'est plus fabriqué ; un 100 k lin avec 24,9 k en parallèle (R318, R319) le remplace.
+  Pour le presence (rhéostat), les résistances sont les mêmes, de 0 à 19,9 k. Pour le treble, chaque position reste à
+  0,13 dB de la forme d'une courbe du 20 k, avec jusqu'à −2,4 dB de niveau que le master rattrape
+  (`spice/treble_presence_test.py`).
 
 Éléments propres au modèle, sans composant : sources, tampon du gate, résistances et inductances internes des transfos et de la self,
 charge. Le boîtier d'entrée n'entre pas dans cette comparaison : la TS et la HM-2 ont leurs propres modèles (`spice/ts.py`,

@@ -378,7 +378,8 @@ X, Y = 275, 15
 S3.frame(X, Y, X + 300, Y + 130, "Tone stack ÷10 et masters (pots ALPS motorisés)")
 S3.add(Part("C305", "C", "5.6n 630 V", (X + 25, Y + 30), rotation=90, nets={1: "WCF_OUT", 2: "STK_TT"}))
 S3.add(Part("R308", "R", "4.7k", (X + 25, Y + 60), rotation=90, nets={1: "WCF_OUT", 2: "STK_TA"}))
-S3.add(Part("RV301", "ALPS_2G", "20k lin (Treble)", (X + 60, Y + 45), unit=1, nets={3: "STK_TT", 2: "STK_TW", 1: "STK_TB"}))
+S3.add(Part("RV301", "ALPS_2G", "100k lin (Treble)", (X + 60, Y + 45), unit=1, nets={3: "STK_TT", 2: "STK_TW", 1: "STK_TB"}))
+two(S3, "R318", "R", "24.9k", X + 100, Y + 40, "STK_TT", "STK_TB")
 two(S3, "C306", "C", "220n 630 V", X + 45, Y + 80, "STK_TA", "STK_TB")
 two(S3, "C307", "C", "220n 630 V", X + 85, Y + 80, "STK_TA", "STK_TMW")
 S3.add(Part("RV302", "ALPS_2G", "100k log (Bass)", (X + 60, Y + 105), unit=1, nets={1: "STK_TB", 2: "STK_TM", 3: "STK_TM"}))
@@ -388,7 +389,9 @@ S3.add(Part("RV304", "ALPS_2G", "100k log (Master OD)", (X + 210, Y + 45), unit=
 S3.add(Part("RV305", "ALPS_2G", "100k log (Master Normal)", (X + 255, Y + 45), unit=1, nets={3: "STK_TW", 2: "MN_W", 1: "GND"}))
 ldr(S3, "LDR302", X + 225, Y + 85, "MOD_W", "PI_IN")
 ldr(S3, "LDR303", X + 270, Y + 85, "MN_W", "PI_IN")
-S3.note("Mid : 10 k log et 3,3 k en parallèle (2,5 k aux extrémités) ; à ±1 dB de la famille de courbes d'un 2,5 k.", X + 5, Y + 123, 1.4)
+S3.note("Mid : 10 k log et 3,3 k en parallèle (2,5 k aux extrémités) ; à ±1 dB de la famille de courbes d'un 2,5 k.", X + 5, Y + 117, 1.4)
+S3.note("Treble : 100 k lin et 24,9 k entre les extrémités (20 k), courbes à 0,13 dB de celles d'un 20 k ; jusqu'à −2,4 dB de niveau, "
+        "rattrapés par le master (treble_presence_test.py).", X + 5, Y + 123, 1.4)
 
 X, Y = 15, 155
 S3.frame(X, Y, X + 300, Y + 140, "Déphaseur (V5), mute et contre-réaction (presence, depth)")
@@ -406,11 +409,13 @@ two(S3, "R312", "R", "10k", X + 100, Y + 112, "PI_TAIL", "NFB")
 two(S3, "C310", "C", "0.1µ 630 V", X + 160, Y + 85, "PI_GA", "NFB")
 two(S3, "R315", "R", "4.7k", X + 180, Y + 112, "NFB", "GND")
 two(S3, "C311", "C", "0.12µ 63 V", X + 200, Y + 85, "NFB", "PRES")
-S3.add(Part("RV306", "ALPS_2G", "20k lin (Presence)", (X + 200, Y + 115), unit=1, nets={3: "PRES", 2: "GND", 1: "GND"}))
+S3.add(Part("RV306", "ALPS_2G", "100k lin (Presence)", (X + 200, Y + 115), unit=1, nets={3: "PRES", 2: "GND", 1: "GND"}))
+two(S3, "R319", "R", "24.9k", X + 222, Y + 112, "PRES", "GND")
 S3.add(Part("R316", "R", "39k", (X + 235, Y + 45), rotation=90, nets={1: "NFB_X", 2: "NFB"}))
 S3.add(Part("C312", "C", "0.1µ 63 V", (X + 265, Y + 45), rotation=90, nets={1: "DEPTH_X", 2: "NFB_X"}))
 S3.add(Part("RV307", "ALPS_2G", "100k lin (Depth)", (X + 255, Y + 90), unit=1, nets={1: "SPK_4R", 2: "DEPTH_X", 3: "DEPTH_X"}))
 two(S3, "C313", "C", "4.7n", X + 280, Y + 90, "DEPTH_X", "SPK_4R")
+S3.note("Presence : 100 k lin et 24,9 k en parallèle, mêmes résistances que le 20 k d'origine (0 à 19,9 k).", X + 5, Y + 121, 1.4)
 S3.note("PI_PB attaque V7 et V8, PI_PA attaque V9 et V10 (feuille Puissance). Contre-réaction prise sur la prise 4 Ω.", X + 5, Y + 133, 1.4)
 S3.note("PI_IN (après LDR302/303 et le mute LDR304) passe par la VCA du gate (feuille VCA) et revient en PI_DRV.", X + 5, Y + 127, 1.4)
 
@@ -770,9 +775,9 @@ S6.note("Blindage du câble à la face arrière par le corps de l'embase ; paire
 S7 = P.sheet(Sheet("Commandes", "commandes.kicad_sch", "A1", "Moteurs des pots, capteurs de position, LDR et relais"))
 POTS = [("RV201", "OD Gain"), ("RV202", "Normal Gain"), ("RV301", "Treble"), ("RV302", "Bass"), ("RV303", "Mid"),
         ("RV304", "Master OD"), ("RV305", "Master Normal"), ("RV306", "Presence"), ("RV307", "Depth"), ("RV802", "Blend")]
-VALS = {"RV201": "100k lin (OD Gain)", "RV202": "100k lin (Normal Gain)", "RV301": "20k lin (Treble)",
+VALS = {"RV201": "100k lin (OD Gain)", "RV202": "100k lin (Normal Gain)", "RV301": "100k lin (Treble)",
         "RV302": "100k log (Bass)", "RV303": "10k log (Mid)", "RV304": "100k log (Master OD)",
-        "RV305": "100k log (Master Normal)", "RV306": "20k lin (Presence)", "RV307": "100k lin (Depth)",
+        "RV305": "100k log (Master Normal)", "RV306": "100k lin (Presence)", "RV307": "100k lin (Depth)",
         "RV802": "10k lin (Blend)"}
 X, Y = 15, 15
 S7.frame(X, Y, X + 600, Y + 120, "Moteurs des pots : 5 × Pololu Motoron M2T256 (I²C, PWM 20 kHz), sur une barrette près de la façade")
