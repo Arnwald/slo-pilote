@@ -1,4 +1,4 @@
-"""Figure of the proposal: what the HM-2 path does to the speaker voltage, mixed before or after the preamp.
+"""Figure of the return of path B: what the HM-2 does to the speaker voltage, mixed before or after the preamp.
 
 python3 figure.py -> out/retour_hm2.png (needs out/analyse.json, written by analyse.py)
 """
@@ -45,7 +45,7 @@ def draw(part="riff"):
     xaxis(a)
     a.set_ylabel("Tension au HP par bande\nd'une octave (dB re 1 V)")
     a.set_yticks([0, 5, 10, 15, 20])
-    a.set_title("Avant le préampli, la HM-2 prend l'aigu du SLO")
+    a.set_title("Avant le préampli,\nla HM-2 prend l'aigu du SLO")
     a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncols=1, handlelength=3.4)
 
     def d(n):
@@ -57,10 +57,10 @@ def draw(part="riff"):
     b.plot(fc, d("melange_eq"), color=BLUE, marker="^", label="après, à niveaux égaux")
     xaxis(b)
     b.set_ylabel("Écart au SLO seul (dB)")
-    b.set_title("Après le préampli, le mélange garde le grave serré")
+    b.set_title("Après le préampli,\nle mélange garde le grave serré")
     b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncols=1, handlelength=3.4)
     for ax, letter in ((a, "a"), (b, "b")):
-        ax.text(-0.19, 1.07, letter, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom")
+        ax.text(-0.19, 1.2, letter, transform=ax.transAxes, fontsize=10, fontweight="bold", va="top")
         ax.margins(y=0.06)
     return fig
 

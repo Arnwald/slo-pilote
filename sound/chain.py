@@ -87,12 +87,14 @@ def pedal_hm(v, dist_pos=12):
     return to48k(tt, y["out"], len(v)), dt
 
 
-def amp(vin, post=None, pre_gain=1.0, probes=("sec", "piin"), over=2, **kw):
-    """Head model. vin: voltage at the grid of V1B (output of the mixer), 48 kHz. post: voltage added between
-    the masters and the phase inverter (the proposed post-preamp return), 48 kHz, or None. pre_gain scales the
-    preamp path at the same point, which is what turning the master down does."""
+def amp(vin, post=None, pre_gain=1.0, probes=("sec", "pidr"), over=2, **kw):
+    """Head model. vin: voltage at the grid of V1B (output of the mixer), 48 kHz. post: voltage of the return of
+    path B after the preamp (RET_OUT), 48 kHz, or None: it enters the second cell of the gate VCA and adds to the
+    preamp path at the current-to-voltage stage (U807B), which swings +/-13 V like the stage before it.
+    pre_gain scales the preamp path between the masters and the make-up stage (U807A), which is what turning
+    the master down does."""
     t = np.arange(len(vin)) / FS
-    net = slo.netlist("mod", vin_spec="__SRC__", analysis="__ANALYSIS__", gate_buf=True, **kw)
+    net = slo.netlist("mod", vin_spec="__SRC__", analysis="__ANALYSIS__", **kw)
     # a saturated high-gain preamp fed with a real signal costs about 250 times real time at the campaign's
     # tolerances; these looser ones cost a little less and change the output by about -28 dB (rms of the difference)
     tight = ".options method=gear reltol=1e-3 abstol=1e-9 vntol=1e-5 gmin=1e-12 itl4=200"
@@ -101,8 +103,15 @@ def amp(vin, post=None, pre_gain=1.0, probes=("sec", "piin"), over=2, **kw):
     files = []
     assert "Vin in 0 __SRC__" in net
     net = net.replace("Vin in 0 __SRC__", source("in", t, vin, files))
+    if pre_gain != 1.0:
+        rgin = "Rgin piin gin 10k"
+        assert rgin in net
+        net = net.replace(rgin, f"Egin gsc 0 piin 0 {pre_gain:.6g}\nRgin gsc gin 10k")
     if post is not None:
-        assert "Egate pidr 0 piin 0 1" in net
-        net = net.replace("Egate pidr 0 piin 0 1", source("hmp", t, post, files) + f"\nBgate pidr 0 V = {pre_gain:.6g}*V(piin) + V(hmp)")
+        clip = slo.GATE_CLIP
+        gate = f"Bgate pidr 0 V = max(min(V(gvb), {clip:g}), -{clip:g})"
+        assert gate in net
+        net = net.replace(gate, source("hmp", t, post, files)
+                          + f"\nBgate pidr 0 V = max(min(V(gvb) + V(hmp), {clip:g}), -{clip:g})")
     tt, y, dt = run(net, list(probes), t[-1], 1 / (over * FS), files)
     return {p: to48k(tt, y[p], len(vin), over=4) for p in probes}, dt

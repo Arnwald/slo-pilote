@@ -84,7 +84,7 @@ def pops():
     for p in sorted(glob.glob(os.path.join(HERE, "res_pops_*.json"))):
         r = json.load(open(p))
         out[r["case"]] = {k: v for k, v in r.items() if not k.startswith("trace")}
-        print(f"{r['case']:18s} peak {r['peak_V']:8.4f} V {r['peak_dB_re_100W']:6.1f} dB  settle {r['settle_10mV_s']} s  jn {r['jn_peak_V']} piin {r['piin_peak_V']}")
+        print(f"{r['case']:18s} peak {r['peak_V']:8.4f} V {r['peak_dB_re_100W']:6.1f} dB  settle {r['settle_10mV_s']} s  jn {r['jn_peak_V']} piin {r['piin_peak_V']} pidr {r.get('pidr_peak_V')}")
     S["pops"] = out
 
 

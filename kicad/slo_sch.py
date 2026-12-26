@@ -8,7 +8,7 @@ import sys
 import kgen
 from kgen import Part, Project, Sheet, ic_symbol, opamp_units, Sym, Unit, Pin, rect, poly, text, circle
 
-P = Project("slo-pilote", "Tête 100 W pilotable, famille SLO-100", rev="0.3", date="2026-12-26",
+P = Project("slo-pilote", "Tête 100 W pilotable, famille SLO-100", rev="0.4", date="2026-12-26",
             company="Projet open source (CERN-OHL-S)",
             comments=["Schéma de référence : SLO-100 annoté par Rob Robinette (v1.6f), redessiné et modifié",
                       "Haute tension mortelle : voir la procédure de mise en route du dossier",
@@ -360,10 +360,11 @@ S2.note("ECC83/ECC82 en 6,3 V : broches 4 et 5 reliées, 9 à l'autre fil.", X +
 S3 = P.sheet(Sheet("Tone stack et déphaseur", "tone_pi.kicad_sch", "A1", "Atténuateur, White CF, tone stack, masters, déphaseur"))
 X, Y = 15, 15
 S3.frame(X, Y, X + 250, Y + 130, "Atténuateur de poussée et White cathode follower (V4)")
-S3.add(Part("C301", "C", "0.1µ 630 V", (X + 20, Y + 40), rotation=90, nets={1: "V3A_K", 2: "ATT_IN"}))
-two(S3, "R301", "R", "220k", X + 35, Y + 70, "ATT_IN", "GND")
-S3.add(Part("R302", "R", "300k", (X + 60, Y + 40), rotation=90, nets={1: "ATT_IN", 2: "ATT_OUT"}))
-ldr(S3, "LDR301", X + 60, Y + 70, "ATT_IN", "ATT_OUT")
+S3.add(Part("C301", "C", "22n 630 V", (X + 20, Y + 40), rotation=90, nets={1: "V3A_K", 2: "ATT_SRC"}))
+S3.add(Part("R320", "R", "1M", (X + 41, Y + 40), rotation=90, nets={1: "ATT_SRC", 2: "ATT_IN"}))
+two(S3, "R301", "R", "220k", X + 52, Y + 70, "ATT_IN", "GND")
+S3.add(Part("R302", "R", "390k", (X + 64, Y + 40), rotation=90, nets={1: "ATT_IN", 2: "ATT_OUT"}))
+ldr(S3, "LDR301", X + 72, Y + 70, "ATT_IN", "ATT_OUT")
 S3.add(Part("C302", "C", "0.1µ 630 V", (X + 90, Y + 40), rotation=90, nets={1: "ATT_OUT", 2: "WCF_G"}))
 two(S3, "R303", "R", "820k", X + 110, Y + 25, "B+WCF", "WCF_G")
 two(S3, "R304", "R", "1M", X + 110, Y + 70, "WCF_G", "GND")
@@ -374,7 +375,11 @@ two(S3, "R306", "R", "1M", X + 200, Y + 60, "WCF_GB", "GND")
 tube(S3, "V4", "12AU7", 2, X + 225, Y + 75, "WCF_OUT", "WCF_GB", "WCF_KB")
 two(S3, "R307", "R", "1k", X + 218, Y + 105, "WCF_KB", "GND")
 two(S3, "C304", "CP", "220µ 25 V", X + 236, Y + 105, "WCF_KB", "GND")
-S3.note("LDR301 passante = poussée. Ses deux bornes sont à 0 V continu (entre C301 et C302).", X + 5, Y + 123, 1.4)
+S3.note("R320 abaisse le niveau du tone stack de 17,5 dB : ses potentiomètres restent sous 50 V et 0,05 W par piste (spice/pots_stress.py).",
+        X + 5, Y + 111, 1.4)
+S3.note("U807A rattrape ces 17,5 dB après les masters. C301 : 22 nF au lieu de 0,1 µF, car il voit 1 MΩ de plus (même coupure dans le grave).",
+        X + 5, Y + 117, 1.4)
+S3.note("LDR301 passante = poussée (+4,1 dB). Ses deux bornes sont à 0 V continu (entre C301 et C302).", X + 5, Y + 123, 1.4)
 
 X, Y = 275, 15
 S3.frame(X, Y, X + 300, Y + 130, "Tone stack ÷10 et masters (pots ALPS motorisés)")
@@ -816,7 +821,7 @@ LDRS = [("LDR201", "Crunch"), ("LDR202", "Clean"), ("LDR203", "Bright"), ("LDR20
         ("LDR209", "Clipper 4,4 k"), ("LDR210", "LDR2 (OD)"), ("LDR301", "Poussée"), ("LDR302", "LDR3 master OD"),
         ("LDR303", "LDR4 master N"), ("LDR304", "Mute")]
 RELS = [("K201", "Découplages réduits"), ("K202", "Liaison 2,2 nF"), ("K501", "TS en service"), ("K502", "Insert"),
-        ("K503", "Polarité B")]
+        ("K503", "Polarité B"), ("K801", "Chemin B après préampli")]
 loads = [(r, "LDR") for r, _ in LDRS] + [(r, "REL") for r, _ in RELS]
 gp = [21, 22, 23, 24, 25, 26, 27, 28, 1, 2, 3, 4, 5, 6, 7, 8]
 for k in range(2):
@@ -872,19 +877,26 @@ two(S8, "R808", "R", "500", X + 130, Y + 90, "VCA_IB", "VCA_IBS")
 two(S8, "C804", "C", "560p", X + 145, Y + 90, "VCA_IBS", "GND")
 S8.add(Part("U802", "AS2164", "AS2164", (X + 205, Y + 60),
             nets={2: "VCA_IA", 3: "CV_A", 7: "VCA_IB", 6: "CV_B", 10: "GND", 11: "GND", 15: "GND", 14: "GND",
-                  1: "VCA_MODE", 4: "MIX_SUM", 5: "MIX_SUM", 12: "GND", 13: "GND", 16: "+15V", 8: "GND", 9: "-15V"}))
+                  1: "VCA_MODE", 4: "MIX_SUM", 5: "VCA_OB", 12: "GND", 13: "GND", 16: "+15V", 8: "GND", 9: "-15V"}))
 two(S8, "R809", "R", "7.5k", X + 175, Y + 92, "VCA_MODE", "+15V")
+# K801 : au repos la VCA B rejoint la sommation d'entrée (avant le préampli) ; au travail elle sort sur U803B,
+# puis par RET_OUT sur la cellule 2 de la VCA du gate (après le préampli)
+S8.add(Part("K801", "RELAY_2C", "G6K-2 5 V", (X + 245, Y + 85), unit=1, nets={1: "VCA_OB", 2: "MIX_SUM", 3: "RET_SUM"}))
+S8.add(Part("K801", "RELAY_2C", "G6K-2 5 V", (X + 270, Y + 85), unit=2, nets={4: None, 5: None, 6: None}))
 S8.add(Part("U803", "OPA2134", "OPA2134", (X + 285, Y + 52), unit=1, nets={3: "GND", 2: "MIX_SUM", 1: "MIX_OUT"}))
 S8.add(Part("R810", "R", "7.5k", (X + 290, Y + 30), rotation=90, nets={1: "MIX_OUT", 2: "MIX_SUM"}))
 S8.add(Part("C805", "C", "390p", (X + 290, Y + 20), rotation=90, nets={1: "MIX_OUT", 2: "MIX_SUM"}))
 S8.add(Part("R811", "R", "100", (X + 325, Y + 52), rotation=90, nets={1: "MIX_OUT", 2: "IN_V1"}))
-S8.add(Part("U803", "OPA2134", "OPA2134", (X + 330, Y + 90), unit=2, nets={5: "GND", 6: "U803_SP", 7: "U803_SP"}))
-S8.add(Part("U801", "OPA2134", "OPA2134", (X + 365, Y + 90), unit=3, nets={8: "+15V", 4: "-15V"}))
-S8.add(Part("U803", "OPA2134", "OPA2134", (X + 385, Y + 90), unit=3, nets={8: "+15V", 4: "-15V"}))
+S8.add(Part("U803", "OPA2134", "OPA2134", (X + 322, Y + 90), unit=2, nets={5: "GND", 6: "RET_SUM", 7: "RET_O"}))
+S8.add(Part("R858", "R", "15k", (X + 327, Y + 76), rotation=90, nets={1: "RET_O", 2: "RET_SUM"}))
+S8.add(Part("C836", "C", "180p", (X + 327, Y + 62), rotation=90, nets={1: "RET_O", 2: "RET_SUM"}))
+S8.add(Part("R857", "R", "100", (X + 355, Y + 90), rotation=90, nets={1: "RET_O", 2: "RET_OUT"}))
+S8.add(Part("U801", "OPA2134", "OPA2134", (X + 378, Y + 40), unit=3, nets={8: "+15V", 4: "-15V"}))
+S8.add(Part("U803", "OPA2134", "OPA2134", (X + 392, Y + 40), unit=3, nets={8: "+15V", 4: "-15V"}))
 S8.note("0 V de commande = 0 dB, +33 mV/dB d'atténuation. Chemin A : +12 dB avant la VCA, −12 dB à la sommation (bruit du VCA "
         "12 dB plus bas) ;", X + 5, Y + 108, 1.4)
-S8.note("chemin B (HM-2, ≈ +3 dBu) par 7,5 k : gain unité à 0 V. Sortie IN_V1 vers la grille de V1B (câble blindé).",
-        X + 5, Y + 115, 1.4)
+S8.note("chemin B (HM-2, ≈ +3 dBu) par 7,5 k : gain unité à 0 V. Sortie IN_V1 vers la grille de V1B (câble blindé). K801 au travail : "
+        "la VCA B sort sur U803B (+6 dB) puis RET_OUT, vers la VCA du gate, après le préampli.", X + 5, Y + 115, 1.4)
 
 X, Y = 425, 15
 S8.frame(X, Y, X + 400, Y + 120, "Commandes des VCA (CNA 0-2,048 V × 1,62 → 0-3,3 V, soit 0 à −100 dB) et sonde de température")
@@ -958,25 +970,32 @@ S8.note("Ouverture par 470 Ω (0,1 ms), fermeture par 47 k + échelle de 8 posit
         "GATE_CAP, gate ouvert. CV_G = GATE_CAP/4 + DAC_FADE − 75 mV, bornée à 0 V par D815.", X + 5, Y + 148, 1.4)
 
 X, Y = 15, 310
-S8.frame(X, Y, X + 400, Y + 120, "VCA du gate entre masters et déphaseur (petite carte près de V5)")
-two(S8, "R844", "R", "1M", X + 20, Y + 55, "PI_IN", "GND")
-S8.add(Part("U807", "OPA2134", "OPA2134", (X + 50, Y + 37), unit=1, nets={3: "PI_IN", 2: "GV_BUF", 1: "GV_BUF"}))
+S8.frame(X, Y, X + 400, Y + 120, "VCA du gate entre masters et déphaseur, gain de rattrapage, retour du chemin B (petite carte près de V5)")
+two(S8, "R844", "R", "1M", X + 12, Y + 60, "PI_IN", "GND")
+S8.add(Part("R854", "R", "10k", (X + 26, Y + 37 - 2.54), rotation=90, nets={1: "PI_IN", 2: "GV_IN"}))
+S8.add(Part("U807", "OPA2134", "OPA2134", (X + 50, Y + 37), unit=1, nets={3: "GV_IN", 2: "GV_FB", 1: "GV_BUF"}))
+S8.add(Part("R852", "R", "68k", (X + 55, Y + 18), rotation=90, nets={1: "GV_BUF", 2: "GV_FB"}))
+two(S8, "R853", "R", "10.5k", X + 36, Y + 65, "GV_FB", "GV_FBC")
+two(S8, "C834", "C", "2.2µ film", X + 36, Y + 88, "GV_FBC", "GND")
+S8.add(Part("R855", "R", "30k", (X + 75, Y + 97), rotation=90, nets={1: "RET_OUT", 2: "GV_IIN2"}))
+two(S8, "R856", "R", "500", X + 125, Y + 62, "GV_IIN2", "GV_IS2")
+two(S8, "C835", "C", "560p", X + 125, Y + 85, "GV_IS2", "GND")
 S8.add(Part("R845", "R", "30k", (X + 85, Y + 37), rotation=90, nets={1: "GV_BUF", 2: "GV_IIN"}))
 two(S8, "R846", "R", "500", X + 100, Y + 62, "GV_IIN", "GV_IS")
 two(S8, "C813", "C", "560p", X + 100, Y + 85, "GV_IS", "GND")
 S8.add(Part("U808", "AS2164", "AS2164", (X + 180, Y + 60),
-            nets={2: "GV_IIN", 3: "CV_G", 7: "GND", 6: "GND", 10: "GND", 11: "GND", 15: "GND", 14: "GND",
-                  1: "GV_MODE", 4: "GV_SUM", 5: "GND", 12: "GND", 13: "GND", 16: "+15V", 8: "GND", 9: "-15V"}))
-two(S8, "R847", "R", "7.5k", X + 150, Y + 100, "GV_MODE", "+15V")
+            nets={2: "GV_IIN", 3: "CV_G", 7: "GV_IIN2", 6: "CV_G", 10: "GND", 11: "GND", 15: "GND", 14: "GND",
+                  1: "GV_MODE", 4: "GV_SUM", 5: "GV_SUM", 12: "GND", 13: "GND", 16: "+15V", 8: "GND", 9: "-15V"}))
+two(S8, "R847", "R", "7.5k", X + 150, Y + 90, "GV_MODE", "+15V")
 S8.add(Part("U807", "OPA2134", "OPA2134", (X + 260, Y + 52), unit=2, nets={5: "GND", 6: "GV_SUM", 7: "GV_OUT"}))
 S8.add(Part("R848", "R", "30k", (X + 265, Y + 30), rotation=90, nets={1: "GV_OUT", 2: "GV_SUM"}))
 S8.add(Part("C814", "C", "100p", (X + 265, Y + 20), rotation=90, nets={1: "GV_OUT", 2: "GV_SUM"}))
 S8.add(Part("R849", "R", "100", (X + 300, Y + 52), rotation=90, nets={1: "GV_OUT", 2: "PI_DRV"}))
 S8.add(Part("U807", "OPA2134", "OPA2134", (X + 340, Y + 90), unit=3, nets={8: "+15V", 4: "-15V"}))
-S8.note("Quelques volts au plus après les masters : dans la plage d'une VCA en ±15 V. Le mute LDR304 reste en amont, sur PI_IN.",
-        X + 5, Y + 108, 1.4)
-S8.note("Détection sur la guitare propre, action après le préampli : coupe aussi le souffle des étages à lampes et de la HM-2.",
-        X + 5, Y + 115, 1.4)
+S8.note("U807A : gain 7,5 (1 en continu) qui rattrape les 17,5 dB retirés avant le tone stack. Sa sortie écrête à ±13 V : c'est le "
+        "plafond du déphaseur, le logiciel borne le master en dessous. Le mute LDR304 reste en amont, sur PI_IN.", X + 5, Y + 108, 1.4)
+S8.note("Cellule 2 de U808 : retour du chemin B (RET_OUT), même commande CV_G que la cellule 1. Détection sur la guitare propre, "
+        "action après le préampli : coupe aussi le souffle des lampes et de la HM-2.", X + 5, Y + 115, 1.4)
 
 X, Y = 425, 310
 S8.frame(X, Y, X + 400, Y + 120, "Découplage ±15 V")
@@ -1073,8 +1092,8 @@ S9.note("Brochage des ADG406 / ADG408 : celui des DG406 / DG408 (à vérifier)."
 
 P.root_texts += [
     ("Tête 100 W pilotable — famille SLO-100", 20, 25, 3.0, True),
-    ("Révision 0.3 du 26 décembre 2026 (réglages de l'entrée par échelles et multiplexeurs, treble et presence sur 100 k lin, repères recoupés avec la commande et le châssis),", 20, 33, 1.6, False),
-    ("générée par slo_sch.py et vérifiée contre la simulation (check_sch.py). Révision 0.2 du 8 novembre 2026 : Raspberry Pi 4, entrée TS808 ∥ HM-2 par VCA, gate analogique.", 20, 39, 1.6, False),
+    ("Révision 0.4 du 26 décembre 2026 : tone stack abaissé de 17,5 dB et rattrapé après les masters (pistes des potentiomètres dans leurs limites), retour du chemin B après le préampli (K801),", 20, 33, 1.6, False),
+    ("générée par slo_sch.py et vérifiée contre la simulation (check_sch.py). Révision 0.3 : réglages de l'entrée par échelles et multiplexeurs. Révision 0.2 : Raspberry Pi 4, entrée TS808 ∥ HM-2 par VCA, gate analogique.", 20, 39, 1.6, False),
     ("Les feuilles sont reliées par des étiquettes globales : B+1 à B+5, B+BUF, B+WCF, B+EXT, HEAT_*, BIAS_*, signaux de pilotage.", 20, 45, 1.6, False),
     ("Chaque broche porte le nom de son nœud ; les noms suivent la simulation SPICE (voir NETMAP dans check_sch.py).", 20, 51, 1.6, False),
     ("Haute tension mortelle (jusqu'à 535 V à vide). Ne pas intervenir sous tension ; décharger les condensateurs.", 20, 262, 2.0, True),

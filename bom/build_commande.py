@@ -117,6 +117,7 @@ def read_kicad():
 CER = {"100n": ("C320C104K5R5TA", "céramique X7R 50 V, pas 5,08 mm (découplage)"),
        "10n": ("C320C103K5R5TA", "céramique X7R 50 V"),
        "100p": ("C315C101J1G5TA", "céramique C0G 100 V"), "51p": ("C315C510J1G5TA", "céramique C0G 100 V"),
+       "180p": ("C315C181J1G5TA", "céramique C0G 100 V"),
        "390p": ("C315C391J1G5TA", "céramique C0G 100 V"), "470p": ("C315C471J1G5TA", "céramique C0G 100 V"),
        "560p": ("C315C561J1G5TA", "céramique C0G 100 V"), "1n": ("C315C102J1G5TA", "céramique C0G 100 V")}
 FILM_LV = {"100n film": "ECQ-E1104KF", "1µ film": "ECQ-E1105KF", "2.2µ film": "ECQ-E1225KF", "220n": "ECQ-E1224KF",
@@ -176,6 +177,8 @@ def map_part(p):
             val, note = "499", "499 Ω (500 Ω n'existe pas en E96)"
         out.update(mpn=f"MFR-25FBF52-{yageo(val)}", note=("couche métal 1 % 0,25 W, axiale. " + note).strip(),
                    order=spare(p["qty"]))
+        if v == "10.5k":   # R853 : chez Mouser, c'est la version en bande qui est tenue en stock pour cette valeur
+            out.update(mpn="MFR-25FRF52-10K5", note="couche métal 1 % 0,25 W, axiale, en bande coupée (603-MFR-25FRF5210K5)")
     elif cat.startswith("Résistance couche métal 1/2 W"):
         val = "1" if v.startswith("1 1 %") else v
         out.update(mpn=f"MFR-50FBF52-{yageo(val)}", note="couche métal 1 % 0,5 W (350 V), axiale", order=spare(p["qty"]))
@@ -359,8 +362,10 @@ EXTRA = [  # section, designation, qty, supplier, reference, link, note
      "https://tubetown.net/ttstore/en/components-10662/parts-for-amps/turret", ""),
     ("Montage", "Plaque à turrets 140 × 47, 2 × 15 turrets", 1, TT, "TT EZ-Board tbez-032-sw",
      "https://tubetown.net/ttstore/en/components-10662/parts-for-amps/turret", ""),
-    ("Montage", "Plaques à pastilles pour la carte d'interface, le boîtier d'entrée et les échelles", 3, DIGITEC, "",
-     digitec("Lochrasterplatine 160x100"), "160 × 100 mm, pastilles isolées"),
+    ("Montage", "Plaques à pastilles : carte d'interface, trois cartes du compartiment d'entrée (TS et HM-2, échelles, VCA et "
+     "détection du gate), carte de la VCA du gate", 5, DIGITEC, "",
+     digitec("Lochrasterplatine 160x100"), "160 × 100 mm, pastilles isolées ; celles de l'entrée recoupées à 160 × 90, la "
+     "cinquième recoupée pour la VCA du gate"),
     ("Montage", "Nappe 26 fils et 2 connecteurs IDC femelles 26 points", 1, MOUSER, "", mouser("IDC socket 26 pin ribbon"),
      "entre la carte d'interface et le boîtier d'entrée"),
     ("Montage", "Embase 2 × 20 à longues broches (stacking header) : le HAT CAN s'enfiche dessus, les broches dépassent", 1,
@@ -369,8 +374,9 @@ EXTRA = [  # section, designation, qty, supplier, reference, link, note
      mouser("IDC socket 40 pin ribbon"), "du port GPIO du Pi (au-dessus du HAT) à la carte d'interface"),
     ("Montage", "Barrettes sécables mâles et femelles 2,54 mm, borniers à vis 2 et 3 points", 1, MOUSER, "",
      mouser("pin header 2.54mm 40 position breakaway"), "lot : départs des pots (moteur et piste capteur), Motoron, alimentations"),
-    ("Montage", "Boîtier de blindage acier (Pi et carte d'interface)", 1, MOUSER, "", mouser("Hammond 1590 steel enclosure"),
-     "ou tôle pliée avec le châssis"),
+    ("Montage", "Plateau de pilotage, cloison en L et couvercle du compartiment d'entrée : acier 1 mm plié", 1, XOMETRY, "",
+     "https://www.xometry.eu/", "pas encore de fichier de découpe : à dessiner cartes en main, d'après la feuille F6 des plans "
+     "(mech/geometry.py)"),
     ("Montage", "Carte microSD d'endurance 16 à 32 Go", 1, DIGITEC, "", digitec("SanDisk High Endurance microSD"), ""),
     ("Montage", "Porte-fusibles châssis 5 × 20 (HT et module secteur)", 2, MOUSER, "0031.8201", mouser("0031.8201"),
      "Schurter FEU (référence proposée)"),

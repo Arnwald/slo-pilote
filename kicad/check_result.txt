@@ -1,6 +1,6 @@
-668 composants, 574 réseaux, 92 étiquettes globales
+680 composants, 586 réseaux, 92 étiquettes globales
 Structure : aucun problème
-SPICE : 165 éléments retrouvés, 0 en défaut, 8 écarts voulus, 30 propres au modèle
+SPICE : 170 éléments retrouvés, 0 en défaut, 8 écarts voulus, 40 propres au modèle
   ~ Cb3 40u → C105 47µ 550 V (+18 %)
   ~ Rat1 94000 → R210 91k (-3 %)
   ~ Cbr 5e-09 → C207 4.7n (-6 %)

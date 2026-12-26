@@ -1,0 +1,94 @@
+Pots motorisés ALPS RK168 : tension de piste (limite 50 V AC) et charge de piste (1 = 0,05 W ramené
+à la longueur de piste parcourue). Pire cas sur 100 Hz, 1 kHz et 4 kHz et sur toutes les positions du
+treble, du bass et du mid ; presence à 9/10, depth à 3/10.
+
+preset, 0.1 V crête sur la grille de V1B : entrée du tone stack 74 V crête, 61 V eff.
+  OD Gain           4.4 V eff.   charge   0.00
+  Normal Gain       2.3 V eff.   charge   0.00
+  Treble           55.0 V eff.   charge   3.18  <-- hors limite   (treble 0.9, bass 1.0, mid 0.0)
+  Bass             43.2 V eff.   charge   4.76  <-- hors limite   (treble 0.5, bass 0.1, mid 0.0)
+  Mid              22.5 V eff.   charge  10.26  <-- hors limite   (treble 1.0, bass 1.0, mid 0.9)
+  Master OD        53.7 V eff.   charge   0.99  <-- hors limite
+  Master Normal    53.7 V eff.   charge   0.78  <-- hors limite
+  Presence          2.2 V eff.   charge   0.10
+  Depth            14.3 V eff.   charge   0.45
+
+preset, 0.3 V crête sur la grille de V1B : entrée du tone stack 76 V crête, 63 V eff.
+  OD Gain          13.2 V eff.   charge   0.03
+  Normal Gain       7.0 V eff.   charge   0.01
+  Treble           54.3 V eff.   charge   3.10  <-- hors limite   (treble 0.9, bass 1.0, mid 0.0)
+  Bass             44.3 V eff.   charge   4.97  <-- hors limite   (treble 0.5, bass 0.1, mid 0.0)
+  Mid              22.2 V eff.   charge   9.99  <-- hors limite   (treble 1.0, bass 1.0, mid 0.9)
+  Master OD        53.1 V eff.   charge   0.96  <-- hors limite
+  Master Normal    53.1 V eff.   charge   0.76  <-- hors limite
+  Presence          2.2 V eff.   charge   0.10
+  Depth            14.5 V eff.   charge   0.47
+
+preset, 1 V crête sur la grille de V1B : entrée du tone stack 76 V crête, 63 V eff.
+  OD Gain          43.4 V eff.   charge   0.38
+  Normal Gain      21.6 V eff.   charge   0.09
+  Treble           54.0 V eff.   charge   3.07  <-- hors limite   (treble 0.9, bass 1.0, mid 0.0)
+  Bass             44.4 V eff.   charge   4.98  <-- hors limite   (treble 0.5, bass 0.1, mid 0.0)
+  Mid              22.2 V eff.   charge   9.88  <-- hors limite   (treble 1.0, bass 1.0, mid 0.9)
+  Master OD        52.8 V eff.   charge   0.95  <-- hors limite
+  Master Normal    52.8 V eff.   charge   0.75  <-- hors limite
+  Presence          2.3 V eff.   charge   0.10
+  Depth            14.5 V eff.   charge   0.47
+
+preset, 3 V crête sur la grille de V1B : entrée du tone stack 76 V crête, 63 V eff.
+  OD Gain          88.9 V eff.   charge   1.58  <-- hors limite
+  Normal Gain      43.0 V eff.   charge   0.37
+  Treble           53.9 V eff.   charge   3.06  <-- hors limite   (treble 0.9, bass 1.0, mid 0.0)
+  Bass             44.3 V eff.   charge   4.98  <-- hors limite   (treble 0.5, bass 0.1, mid 0.0)
+  Mid              22.2 V eff.   charge   9.85  <-- hors limite   (treble 1.0, bass 1.0, mid 0.9)
+  Master OD        52.7 V eff.   charge   0.95  <-- hors limite
+  Master Normal    52.7 V eff.   charge   0.75  <-- hors limite
+  Presence          2.3 V eff.   charge   0.10
+  Depth            14.6 V eff.   charge   0.47
+
+poussé, 0.1 V crête sur la grille de V1B : entrée du tone stack 106 V crête, 85 V eff.
+  OD Gain           4.4 V eff.   charge   0.00
+  Normal Gain       2.4 V eff.   charge   0.00
+  Treble           65.4 V eff.   charge   4.70  <-- hors limite   (treble 0.9, bass 1.0, mid 0.0)
+  Bass             60.0 V eff.   charge   9.13  <-- hors limite   (treble 0.5, bass 0.1, mid 0.0)
+  Mid              27.8 V eff.   charge  15.43  <-- hors limite   (treble 0.5, bass 1.0, mid 0.9)
+  Master OD        63.8 V eff.   charge   0.81  <-- hors limite
+  Master Normal    63.8 V eff.   charge   1.09  <-- hors limite   (treble 1.0, bass 0.0, mid 1.0)
+  Presence          2.0 V eff.   charge   0.08
+  Depth            15.5 V eff.   charge   0.53
+
+poussé, 0.3 V crête sur la grille de V1B : entrée du tone stack 123 V crête, 82 V eff.
+  OD Gain          13.3 V eff.   charge   0.04
+  Normal Gain       7.0 V eff.   charge   0.01
+  Treble           65.3 V eff.   charge   4.69  <-- hors limite   (treble 0.9, bass 1.0, mid 0.0)
+  Bass             56.3 V eff.   charge   8.54  <-- hors limite   (treble 0.5, bass 0.1, mid 0.0)
+  Mid              27.8 V eff.   charge  15.37  <-- hors limite   (treble 0.5, bass 1.0, mid 0.9)
+  Master OD        63.7 V eff.   charge   0.81  <-- hors limite
+  Master Normal    63.7 V eff.   charge   1.09  <-- hors limite   (treble 1.0, bass 0.0, mid 1.0)
+  Presence          2.0 V eff.   charge   0.08
+  Depth            15.0 V eff.   charge   0.50
+
+poussé, 1 V crête sur la grille de V1B : entrée du tone stack 127 V crête, 80 V eff.
+  OD Gain          43.9 V eff.   charge   0.39
+  Normal Gain      21.7 V eff.   charge   0.09
+  Treble           65.2 V eff.   charge   4.68  <-- hors limite   (treble 0.9, bass 1.0, mid 0.0)
+  Bass             54.4 V eff.   charge   8.19  <-- hors limite   (treble 0.5, bass 0.1, mid 0.0)
+  Mid              27.7 V eff.   charge  15.30  <-- hors limite   (treble 0.5, bass 1.0, mid 0.9)
+  Master OD        63.6 V eff.   charge   0.81  <-- hors limite
+  Master Normal    63.6 V eff.   charge   1.09  <-- hors limite   (treble 1.0, bass 0.0, mid 1.0)
+  Presence          2.0 V eff.   charge   0.08
+  Depth            14.7 V eff.   charge   0.48
+
+poussé, 3 V crête sur la grille de V1B : entrée du tone stack 129 V crête, 79 V eff.
+  OD Gain          90.5 V eff.   charge   1.64  <-- hors limite
+  Normal Gain      42.9 V eff.   charge   0.37
+  Treble           65.2 V eff.   charge   4.69  <-- hors limite   (treble 0.9, bass 1.0, mid 0.0)
+  Bass             53.5 V eff.   charge   8.01  <-- hors limite   (treble 0.5, bass 0.1, mid 0.0)
+  Mid              27.8 V eff.   charge  15.35  <-- hors limite   (treble 0.5, bass 1.0, mid 0.9)
+  Master OD        63.7 V eff.   charge   0.81  <-- hors limite
+  Master Normal    63.7 V eff.   charge   1.09  <-- hors limite   (treble 1.0, bass 0.0, mid 1.0)
+  Presence          2.0 V eff.   charge   0.08
+  Depth            14.5 V eff.   charge   0.47
+
+Tone stack et masters, preset : pire charge 10.3 ; il faudrait 10.1 dB de niveau en moins à l'entrée du tone stack pour revenir à 1.
+Tone stack et masters, poussé : pire charge 15.4 ; il faudrait 11.9 dB de niveau en moins à l'entrée du tone stack pour revenir à 1.

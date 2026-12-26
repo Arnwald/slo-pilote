@@ -37,7 +37,7 @@ Référence : le schéma annoté du SLO-100 de Rob Robinette (v1.6f). Il compte 
 | Sélection du master | Via LDR3 / LDR4, liée au canal |
 | Boucle d'effets | Jacks send / return |
 
-Les niveaux de signal sont des estimations à confirmer en simulation ; les limites des ALPS (50 V AC et 0,05 W par piste) sont contrôlées sur le modèle complet dans la section Vérification : en l’état, le tone stack et les masters les dépassent.
+Les niveaux de signal sont des estimations à confirmer en simulation ; les limites des ALPS (50 V AC et 0,05 W par piste) sont contrôlées sur le modèle complet dans la section Vérification : le tone stack et les masters, abaissés de 17,5 dB depuis la révision 0.4 du schéma, les respectent comme les autres.
 
 ## Architecture retenue
 
@@ -47,10 +47,10 @@ On garde le chemin de distorsion du SLO intact et on modifie seulement les nœud
 | --- | --- | --- | --- |
 | Boucle d'effets | V3A buffer, atténuateur 99 %, V4B récupération | Supprimée ; la cathode follower du tone stack est couplée en direct à la plaque de OD4, avec un atténuateur dans sa cathode | Libère 2 triodes ; montage déjà éprouvé dans le « Simplified SLO » |
 | Pots de gain | 500 k dans des diviseurs 470 k, attaqués par la plaque de V1B | Cathode follower après V1B, diviseurs remis à l'échelle ÷5 (100 k) | Garde la charge de V1B identique à l'origine |
-| Tone stack | 250 k / 1 M / 25 k, pente 47 k | Remis à l'échelle autour de 100 k, niveau réduit en amont | Les ALPS ne vont pas au-delà de 100 k |
+| Tone stack | 250 k / 1 M / 25 k, pente 47 k | Remis à l'échelle autour de 100 k ; niveau abaissé de 17,5 dB en amont, rattrapé après les masters | Les ALPS ne vont pas au-delà de 100 k, de 50 V et de 0,05 W par piste |
 | Masters | 2 × 1 M log | 2 × 100 k log | Suit le tone stack |
 | Presence / depth | 25 k lin. / 1 M log | 20 k (100 k lin. avec 24,9 k en parallèle, 0,12 µF) / 100 k lin. (4,7 nF conservé) | Nœuds à basse impédance, sans difficulté |
-| Commutations | 4 LDR + inverseurs mécaniques | 14 LDR et 5 relais (3 dans l'entrée), pilotés par le Raspberry Pi | Commutation silencieuse et isolée galvaniquement |
+| Commutations | 4 LDR + inverseurs mécaniques | 14 LDR et 6 relais (4 dans l'entrée), pilotés par le Raspberry Pi | Commutation silencieuse et isolée galvaniquement |
 | Étage de puissance | 4 × 6L6GC, OT 2,2 kΩ, self, redressement silicium | Inchangé | — |
 | Alimentation pilotage | — | Transformateur séparé basse tension, masse reliée en un seul point | Bruit et sécurité |
 
@@ -85,7 +85,7 @@ La sortie de la White CF est vers 233 V : V4 est sur l'enroulement de filaments 
 
 ### Niveau d'attaque du déphaseur
 
-Les 100 W restent atteignables master au maximum, sur tous les réglages du tone stack : en canal OD saturé, la White CF reçoit 75 à 95 V crête, ce qui laisse une marge de 2,5 à 5 sur le niveau nécessaire au déphaseur. La simulation complète le confirme.
+Les 100 W restent atteignables master au maximum, sur tous les réglages du tone stack. Depuis la révision 0.4 du schéma, le signal traverse le tone stack et les masters 17,5 dB plus bas, pour ménager les pistes des potentiomètres motorisés : en canal OD saturé, la White CF reçoit environ 12 V crête au preset de référence et 23 V dans le mode le plus poussé, au lieu de 75 à 110 V. Le tampon de la VCA du gate rend ces 17,5 dB entre les masters et le déphaseur. Ses amplis op plafonnent à 13 V crête, soit une marge de 2,5 sur le niveau nécessaire au déphaseur ; la simulation complète le confirme.
 
 À 100 W, la prise 4 Ω délivre 28 V crête ; la contre-réaction (39 k / 4,7 k) en renvoie 3,0 V crête sur le déphaseur. Pour 50 V crête sur les grilles des 6L6GC (polarisation supposée vers −50 V), le déphaseur en paire différentielle (gain \~25 par côté avec 82 k ∥ 220 k) demande 2,0 V crête différentiels. Il faut donc environ :
 
@@ -93,7 +93,7 @@ Les 100 W restent atteignables master au maximum, sur tous les réglages du tone
 v_{in} \approx \frac{50}{25} + \frac{4{,}7}{43{,}7} \times 28{,}3 \approx 5{,}1\ \text{V crête}
 ```
 
-La White CF a été repolarisée après la simulation complète : sa grille reçoit 75 à 95 V crête en canal OD saturé, jusqu'à 110 V avec l'étage supplémentaire au maximum, alors qu'elle écrêtait vers 95 V. Alimentée par une cellule de 10 kΩ + 47 µF depuis B+2 (\~416 V), grille à 229 V par un pont 820 kΩ / 1 MΩ, elle passe à 8 mA et reste sous 0,4 % de distorsion jusqu'à 100 V crête au réglage 5-5-5, sous 1 % au pire réglage du tone stack ; elle n'écrête qu'au-delà de 110 V. L'atténuateur placé avant elle (300 kΩ face aux 450 kΩ du pont, −4,4 dB) garde cette marge ; il est pris entre deux condensateurs de liaison de 0,1 µF, avec 220 kΩ vers la masse, pour que la LDR de « poussée » qui le court-circuite travaille à 0 V continu.
+La White CF garde la polarisation fixée après la simulation complète : alimentée par une cellule de 10 kΩ + 47 µF depuis B+2 (\~416 V), grille à 229 V par un pont 820 kΩ / 1 MΩ, elle passe à 8 mA et n’écrête qu’au-delà de 110 V crête, très loin de ce qu’elle reçoit désormais. L’atténuateur placé avant elle fait 22 dB, contre 4,4 dB en révision 0.3 : 1 MΩ en série (R320), 220 kΩ vers la masse, puis 390 kΩ (R302) face aux 450 kΩ du pont. Il est pris entre deux condensateurs de liaison, pour que la LDR de « poussée » qui court-circuite R302 travaille à 0 V continu ; la poussée vaut +4,1 dB. Celui d’entrée (C301) passe de 0,1 µF à 22 nF : il voit 1 MΩ de plus, et avec 0,1 µF le grave remontait de 1,2 dB à 10 Hz. Après les masters, le tampon de la VCA du gate (U807A) est monté en non-inverseur, 68 kΩ / 10,5 kΩ avec 2,2 µF en pied : gain de 7,5 en alternatif, de 1 en continu. Par rapport à la révision 0.3, la réponse au haut-parleur ne bouge pas de plus de 0,06 dB entre 40 Hz et 10 kHz (spice/stack\_level\_test.py).
 
 ### Gains (÷5)
 
@@ -120,7 +120,7 @@ Le 100 kΩ linéaire répartit l'effet régulièrement sur la course ; la boucle
 
 ### Contraintes des pots motorisés
 
-- 50 V AC et 0,05 W maximum par piste. Une piste parcourue sur une partie de sa longueur ne tient que la même puissance par unité de longueur : c’est le courant qui compte, 0,7 mA pour 100 kΩ et 2,2 mA pour 10 kΩ.
+- 50 V AC et 0,05 W maximum par piste. Une piste parcourue sur une partie de sa longueur ne tient que la même puissance par unité de longueur : c’est le courant qui compte, 0,7 mA pour 100 kΩ et 2,2 mA pour 10 kΩ. Depuis la révision 0.4 du schéma, toutes les pistes audio tiennent ces limites, avec une charge de 0,65 au plus, tant que le logiciel borne le niveau envoyé à V1B (détail dans la vérification).
 - Environ 12 s pour 300° à 4,5 V : un rappel de preset prend plusieurs secondes. Le changement de canal dans un preset reste donc sur LDR, avec deux masters séparés.
 - Chaque pot a besoin d'une piste capteur pour l'asservissement : les dix pots (les neuf de l’ampli et le Blend) sont des RK16812MG à deux pistes, audio et capteur. La piste capteur a la loi de la piste audio : le logiciel étalonne chaque pot sur ses butées et garde les positions des presets en lectures du convertisseur. Le mid prend un 10 kΩ log avec 3,3 kΩ en parallèle : il n'existe pas de 2,5 kΩ motorisé, et chaque position reste à 1 dB d'une courbe du 2,5 kΩ (spice/mid\_test.py).
 
@@ -141,7 +141,7 @@ L'objectif est de se placer à la frontière entre le son serré type 5150 et le
 - **Baffle** : 4 Eminence Karnivore (60 W, 16 Ω), conçus avec le producteur Kristian Kohle pour le metal moderne, câblés en 16 Ω. À 100 W, chaque HP reçoit 25 W : c'est la plage pour laquelle il est voicé, avec un breakup qu'Eminence annonce « contrôlé ». Les 60 W sont une tenue thermique ; la distorsion et la compression d'un HP de guitare commencent bien avant, dès que l'excursion sort de sa zone linéaire. Le breakup des HP reste donc un ingrédient de la « limite », avec la poussée de l'étage de puissance et l'étage supplémentaire. Variante : 2 Karnivore et 2 Vintage 30 en X, le robot plaçant le micro devant l'un ou l'autre selon le preset.
 - **Poussée de l'étage de puissance** : l'atténuateur placé avant la White CF est commuté par LDR, sur le principe du « power amp boost » de Rob Robinette. Plus de signal au déphaseur donne plus de saturation des 6L6GC.
 - **Étage de gain supplémentaire** : la triode libre de V6, commutable, rapproche le gain de celui d'un 5150.
-- **Clone de HM-2** dans le boîtier d'entrée, en parallèle de la TS et dosé par VCA, pour le grain chainsaw avant l'ampli.
+- **Clone de HM-2** dans le boîtier d'entrée, en parallèle de la TS et dosé par VCA, pour le grain chainsaw avant l'ampli ou, depuis la révision 0.4, après le préampli (relais K801).
 
 Avec des HP de 60 W, il n'y a plus de risque de casse à pleine puissance ; le logiciel peut tout de même plafonner le master dans les presets poussés.
 
@@ -164,9 +164,29 @@ La tête mesure 612 × 262 × 282 mm et pèse environ 20 kg. Sa moitié haute es
 - **Magnétiques à gauche** : transfo d'alimentation à l'arrière gauche, self, transfo de sortie au centre arrière, tous loin de V1 placée à droite près de l'entrée.
 - **Rangée avant** (70 mm du bord) : les six lampes de préampli, de V1 à droite jusqu'au déphaseur V5.
 - **Rangée arrière** (112 mm) : les quatre 6L6GC à gauche, plus hautes, visibles derrière le préampli.
-- **Sous le châssis** : pots motorisés et écran derrière la façade ; carte préampli au centre droit ; pilotage et boîtier d'entrée blindés à l'arrière droit ; alimentation et puissance à gauche.
+- **Sous le châssis** : deux niveaux, détaillés plus bas. Contre le dessus, la haute tension et le signal des lampes ; à gauche, sous un plateau d’acier, le pilotage ; à l'arrière droit, sur toute la hauteur, le compartiment blindé de l’entrée.
 
 ![Implantation vue de dessus du châssis](../mech/out/implantation_dessus.png)
+
+### Sous le châssis
+
+L’intérieur du châssis (597 × 247 × 88 mm) est partagé en deux niveaux par un plateau d’acier de 1 mm, à 46 mm sous le dessus : la haute tension et le signal des lampes au-dessus, le pilotage en dessous. Seuls le bandeau des potentiomètres, derrière la façade, et le compartiment de l’entrée occupent toute la hauteur.
+
+![Implantation sous le châssis, vues de dessus par transparence : niveau haut contre la tôle, niveau bas sous le plateau de pilotage](../mech/out/implantation_dessous.png)
+
+| Niveau | Emplacement | Contenu |
+| --- | --- | --- |
+| Toute la hauteur | Derrière la façade, sur 48 mm | Potentiomètres motorisés (45 mm de profondeur), écran, encodeur |
+| Haut | À gauche, devant les 6L6GC | Barrette des cinq Motoron et des deux abaisseurs 5 V |
+| Haut | À gauche, derrière les 6L6GC | Alimentation HT et polarisation sur une plaque à turrets de 140 × 47 mm, les quatre condensateurs de filtrage couchés derrière elle, transfo torique des ±15 V |
+| Haut | À droite, derrière V1 à V4 | Préampli sur une plaque à turrets de 300 × 60 mm |
+| Haut | Derrière V5 | Carte de la VCA du gate, puis tone stack, déphaseur et contre-réaction sur une plaque de 173 × 60 mm |
+| Bas | À gauche | Plateau amovible : carte d’interface, Raspberry Pi et son HAT, module 24 V, vissés dessous |
+| Toute la hauteur | Arrière droit | Compartiment blindé de l’entrée : trois cartes de 160 × 90 mm superposées au pas de 18 mm, composants vers le fond |
+
+Le plateau fait écran entre le pilotage et l’alimentation ; un rebord plié le ferme du côté audio. Le compartiment de l’entrée est fermé par une cloison en L et un couvercle, eux aussi en acier de 1 mm. Les écrous du transfo d’alimentation dépassent de 10 mm sous le dessus : la plaque d’alimentation est montée sur des entretoises de 15 mm, le transfo torique et les condensateurs passent entre eux.
+
+Les cotes des pièces qui ne sont pas encore là sont supposées : condensateurs de 470 µF en Ø 35 × 50 mm et de 220 µF en Ø 25 × 56 mm, transfo torique de 10 VA en Ø 55 × 30 mm. L’implantation est donc à reprendre pièces en main, avant de percer. Un contrôle automatique (mech/geometry.py) vérifie que rien ne se recouvre sur un même niveau, que rien ne touche un support de lampe, un écrou ou un passage de fils, et que chaque embase arrière a la profondeur qu’il lui faut.
 
 ### Fabrication
 
@@ -177,21 +197,21 @@ La tête mesure 612 × 262 × 282 mm et pèse environ 20 kg. Sa moitié haute es
 | Fond | Alu 2 mm | 607 × 282 mm | [`fond.dxf`](../mech/out/dxf/fond.dxf) |
 | Grilles avant et arrière (×2) | Tôle perforée noire du commerce | 607 × 162 mm | [`grille_x2.dxf`](../mech/out/dxf/grille_x2.dxf) |
 
-Le châssis repose sur le fond, tenu par 4 vis M4 à travers les retours de ses joues ; les grilles se vissent sur des équerres rivetées dans le capot. Des fentes dans le capot au-dessus des 6L6GC et dans le fond sous la carte de puissance complètent les grilles pour évacuer 150 à 200 W.
+Le châssis repose sur le fond, tenu par 4 vis M4 à travers les retours de ses joues ; les grilles se vissent sur des équerres rivetées dans le capot. Des fentes dans le capot au-dessus des 6L6GC et dans le fond sous le plateau de pilotage complètent les grilles pour évacuer 150 à 200 W.
 
 À vérifier avant la découpe (calque A\_VERIFIER, en orange sur les plans) : fixations des transformateurs, dont l'orientation sur la fiche Tube-Town est supposée ; fenêtre et vis de l'écran ; découpe de l'embase IEC ; perçage de l'embase M12 du robot. La self n'est pas encore choisie. Il faut donc commander ces pièces d'abord. Les fixations des cartes sous le châssis se percent au montage, et le K-facteur de 0,42 est à recaler avec le plieur.
 
-Le panneau arrière porte le secteur, le fusible HT, l’embase M12 du robot, les HP, le sélecteur d’impédance, l’Ethernet, le MIDI, l’USB, le pédalier et l’insert. Les zones dessinées sous le châssis datent de la révision 0.1 : l’arrière droit ne loge pas les cartes actuelles (trois plaques de 160 × 100 mm pour l’entrée, une pour l’interface, le Pi et son HAT). L’implantation est à refaire, avec par exemple le pilotage sous les transformateurs et l’entrée sur deux niveaux.
+Le panneau arrière a deux rangées. En haut, à 60 mm du bord inférieur, à la hauteur de l’alimentation : l’embase secteur et le fusible HT. En bas, à 22 mm, à la hauteur du plateau : Ethernet, embase M12 du robot, MIDI IN, USB, MIDI THRU, les deux sorties HP, le sélecteur d’impédance, le pédalier et les deux jacks d’insert. Ces deux jacks sont dans le compartiment de l’entrée ; ils passent sous la carte du fond, qui reste nue derrière eux sur 57 × 32 mm. Les traversées Ethernet et USB reçoivent une fiche à l’intérieur : elles sont de part et d’autre du Raspberry Pi, avec 70 mm de dégagement.
 
 ## Estimation du coût
 
-La nomenclature sourcée (82 lignes dont 79 pour la tête, tableur joint, avec références, fournisseurs et liens) donne environ 1 700 CHF de composants pour la tête. Avec la TVA suisse (\~140 CHF, à l'import ou comprise dans les prix suisses), le port et le dédouanement d'onze fournisseurs (\~185 CHF) et 5 % d'imprévus, on arrive vers 2 120 CHF, contre 1 680 CHF pour la révision 0.1 : le Raspberry Pi, les Motoron, le clone de HM-2, les VCA et les multiplexeurs des réglages de l'entrée coûtent environ 440 CHF de plus que le NUCLEO et l'entrée à potentiomètres numériques. Le baffle 4×12 en Eminence Karnivore (198 € pièce chez Thomann) ajoute environ 820 CHF, ou 720 CHF avec 2 Karnivore et 2 Vintage 30. Les prix des postes principaux sont relevés en novembre 2026, les autres estimés ; 1 € est compté 0,94 CHF, à ajuster.
+La nomenclature sourcée (82 lignes dont 79 pour la tête, tableur joint, avec références, fournisseurs et liens) donne environ 1 720 CHF de composants pour la tête. Avec la TVA suisse (\~140 CHF, à l'import ou comprise dans les prix suisses), le port et le dédouanement d'onze fournisseurs (\~185 CHF) et 5 % d'imprévus, on arrive vers 2 140 CHF, contre 1 680 CHF pour la révision 0.1 : le Raspberry Pi, les Motoron, le clone de HM-2, les VCA et les multiplexeurs des réglages de l'entrée coûtent environ 460 CHF de plus que le NUCLEO et l'entrée à potentiomètres numériques. Le baffle 4×12 en Eminence Karnivore (198 € pièce chez Thomann) ajoute environ 820 CHF, ou 720 CHF avec 2 Karnivore et 2 Vintage 30. Les prix des postes principaux sont relevés en novembre 2026, les autres estimés ; 1 € est compté 0,94 CHF, à ajuster.
 
 > Nomenclature détaillée et sourcée : [`bom/nomenclature_tete_100W.xlsx`](../bom/nomenclature_tete_100W.xlsx) (générée par [`bom/build_bom.py`](../bom/build_bom.py)) ; prix relevés en novembre 2026 quand une source est citée, estimations sinon.
 
-Le cœur incompressible tient en trois postes : transformateurs, lampes et pots motorisés, environ 660 CHF. Les économies sont ailleurs : regrouper les commandes chez Tube-Town et un seul distributeur électronique (\~80 CHF de port en moins), un capot en bois et tolex au lieu de l'aluminium (\~60 CHF), une peinture maison au lieu du thermolaquage (\~50 CHF). On descend alors vers 1 930 CHF pour la tête, et vers 1 840 CHF avec des CD4051 au lieu des ADG406 pour les réglages de l'entrée.
+Le cœur incompressible tient en trois postes : transformateurs, lampes et pots motorisés, environ 660 CHF. Les économies sont ailleurs : regrouper les commandes chez Tube-Town et un seul distributeur électronique (\~80 CHF de port en moins), un capot en bois et tolex au lieu de l'aluminium (\~60 CHF), une peinture maison au lieu du thermolaquage (\~50 CHF). On descend alors vers 1 950 CHF pour la tête, et vers 1 860 CHF avec des CD4051 au lieu des ADG406 pour les réglages de l'entrée.
 
-La liste de commande (bom/commande\_suisse.xlsx) reprend les 668 composants du schéma et les pièces qui n'y figurent pas, avec pour chacun un fournisseur qui livre en Suisse, une référence fabricant quand elle est sûre et un lien ; une feuille par fournisseur sert à remplir les paniers. L'essentiel part chez Mouser, en CHF droits de douane compris et port offert dès 70 CHF : bom/mouser\_import.csv charge ses 195 références d'un coup dans l'outil BOM du site.
+La liste de commande (bom/commande\_suisse.xlsx) reprend les 680 composants du schéma et les pièces qui n'y figurent pas, avec pour chacun un fournisseur qui livre en Suisse, une référence fabricant quand elle est sûre et un lien ; une feuille par fournisseur sert à remplir les paniers. L'essentiel part chez Mouser, en CHF droits de douane compris et port offert dès 70 CHF : bom/mouser\_import.csv charge ses 197 références d'un coup dans l'outil BOM du site.
 
 Risque d'approvisionnement : ALPS a arrêté la série RK16812MG. Les dix pots se trouvent encore en stock (100 kΩ lin. chez DigiKey et Mouser, 100 kΩ log chez Audiophonics, 10 kΩ log chez Conrad) : il faut les commander avant tout le reste, ou qualifier une autre série motorisée.
 
@@ -206,6 +226,7 @@ Toutes les commutations passent par des LDR ou des relais, les potentiomètres d
 | Bright | 1 LDR | idem |
 | 10 potentiomètres, dont le Blend | ALPS RK168 motorisés | 5 Motoron M2T256 (I²C), piste capteur lue par un MCP3208, boucle de position |
 | Réglages des pédales, fermeture du gate | 6 échelles de résistances 1 %, multiplexeurs ADG406 et ADG408 | 3 × 74HC595 sur SPI1, verrou sur GPIO14, nappe vers le boîtier d'entrée |
+| Chemin B avant ou après le préampli | Relais K801, dans le boîtier d’entrée | Bobine par MCP23017 et ULN2803 ; bascule sous le fondu du gate |
 | Mute pendant un rappel | 1 LDR en shunt à l'entrée du déphaseur | Actif tant qu'un moteur tourne, et de 50 ms avant à 300 ms après un changement du cold clipper |
 | Surveillance du bias | Résistances 1 Ω dans les cathodes des 6L6GC | MCP6004 (gain 21) et MCP3208, \~40 mV par tube |
 | Commande | MIDI (program change), page web et OSC sur Ethernet | Rappel et sauvegarde des presets |
@@ -216,11 +237,11 @@ Toutes les commutations passent par des LDR ou des relais, les potentiomètres d
 - **Résistance des LDR** : bloquée, plusieurs MΩ, et passante, quelques centaines d'ohms. Face à des nœuds de 10 à 100 kΩ, la fuite et la perte d'insertion restent négligeables.
 
   La simulation des commutations, détaillée dans la section Vérification, confirme que les LDR et les relais ne claquent pas, à deux exceptions près. Le cold clipper, dont la polarisation change, se commute sous mute, engagé 50 ms avant et relâché 300 ms après. La liaison 2,2 / 20 nF demande une résistance de 4,7 MΩ à la masse sur chaque condensateur, pour garder chargé celui qui n'est pas sélectionné. Les découplages de cathode passent sur relais : la résistance d'une LDR passante, environ 1 kΩ, leur coûtait 1,5 dB vers 300 Hz.
-- **Bruit** : alimentation basse tension sur un transformateur séparé, masse reliée en un seul point, I²C et PWM des moteurs arrêtés une fois le preset appliqué, Pi et carte d'interface dans un boîtier d'acier loin de V1.
+- **Bruit** : alimentation basse tension sur un transformateur séparé, masse reliée en un seul point, I²C et PWM des moteurs arrêtés une fois le preset appliqué, Pi et carte d'interface sous un plateau d'acier, à l’opposé de V1.
 
 ## Boîtier d'entrée : TS808 et HM-2 en parallèle, gate analogique
 
-Tout le signal reste analogique, dans un compartiment blindé près du jack ; le Pi ne fournit que des tensions de commande, des contacts et les adresses des multiplexeurs des réglages. Le son visé vient d'un preset Line 6 : un Tube Screamer en boost serré et une HM-2 au Color Mix à fond, Dist à mi-course, mélangés avant l'ampli ; la TS pour la précision djent, une pointe de HM-2 qu'on entend surtout sur les palm mutes. Chaîne du signal :
+Tout le signal reste analogique, dans un compartiment blindé à l’arrière droit du châssis, du côté de l’entrée ; le Pi ne fournit que des tensions de commande, des contacts et les adresses des multiplexeurs des réglages. Le son visé vient d'un preset Line 6 : un Tube Screamer en boost serré et une HM-2 au Color Mix à fond, Dist à mi-course, mélangés avant l'ampli ; la TS pour la précision djent, une pointe de HM-2 qu'on entend surtout sur les palm mutes. Chaîne du signal :
 
 1. Buffer d'entrée, 1 MΩ (OPA2134).
 2. Chemin A : TS808 d'origine, contournable par relais. Chemin B : clone de HM-2, ou une pédale branchée sur l'insert.
@@ -286,7 +307,7 @@ C'est le « peu de HM-2 » du preset en chiffres : 12 dB sous la TS sur un mi gr
 
 Deux AS2164 d'Alfa (DIP-16, brochage du SSM2164), disponibles en boîtier traversant ; le THAT 2181 de la révision 0.1 porte désormais une mention de fin de vie chez THAT. À 0 V de commande la VCA est à 0 dB, puis +33 mV/dB d'atténuation : les MCP4822 (0 à 2,048 V), multipliés par 1,62, couvrent 0 à −100 dB au pas de 0,02 dB. Le chemin A est remonté de 12 dB avant sa VCA et redescendu d'autant à la sommation, si bien que le souffle des VCA n'ajoute qu'environ 2 dB à celui de l'ampli, gate ouvert. La constante de commande suit kT/q (−3300 ppm/K) : une DS18B20 collée sur la VCA donne la température au Pi, qui corrige ; sans cela, 20 °C de plus décaleraient un dosage à −15 dB de 1 dB. Le bouton Blend motorisé commande la VCA B : −∞ en butée basse, −20 dB en butée haute, et l'essentiel de la course entre −60 et −30 dB, là où se joue le dosage du preset.
 
-Une variante où le chemin B rejoint l’ampli après le préampli, entre les masters et le déphaseur, est décrite [plus bas](#proposition--la-hm-2-en-parallèle-du-préampli) ; elle n’est pas dans le schéma.
+Depuis la révision 0.4, le relais K801 peut envoyer le chemin B après le préampli, entre les masters et le déphaseur : voir [plus bas](#la-hm-2-en-parallèle-du-préampli).
 
 ### Réglages des pédales pilotés
 
@@ -311,7 +332,7 @@ La détection se fait sur la guitare propre, au buffer d'entrée, et l'action ap
 
 - Détection : gain ×11 avec passe-haut à 48 Hz, redressement double alternance de précision, détecteur de crête (1 µF, 22 kΩ, soit 22 ms), comparateur LM393 à hystérésis contre le seuil fixé par le Pi.
 - Forme : ouverture en 0,1 ms, fermeture en 8 positions de 10 à 450 ms (multiplexeur ADG408), 10 ms comme le decay des deux gates du preset ; commande bornée à 0 V pour que le gate ouvert soit exactement à 0 dB. Le Pi peut aussi fondre le signal (DAC\_FADE) et neutraliser le gate (GATE\_OFF, gate ouvert par défaut au démarrage) ; chaque preset garde son seuil et sa fermeture.
-- VCA : un AS2164 entre la sélection des masters et le déphaseur, avec un tampon et un convertisseur courant-tension OPA2134, sur une petite carte près de V5. La VCA et ses amplis op travaillent en ±15 V : au-delà de 13 V crête à l’entrée du déphaseur, soit 8 à 10 dB au-dessus de la pleine puissance (master vers 5,5 sur 10, préampli saturé), ce sont eux qui écrêtent ; le master est à plafonner dans le logiciel. Le mute LDR304 reste en amont.
+- VCA : un AS2164 entre la sélection des masters et le déphaseur, avec un tampon et un convertisseur courant-tension OPA2134, sur une petite carte près de V5. Depuis la révision 0.4, le tampon (U807A) a un gain de 7,5, derrière 10 kΩ en série (R854) : il rend les 17,5 dB retirés avant le tone stack. La deuxième cellule de l’AS2164 reçoit le retour du chemin B et l’ajoute au même convertisseur, donc sous le même gate. La VCA et ses amplis op travaillent en ±15 V : au-delà de 13 V crête à l’entrée du déphaseur, soit 8 à 10 dB au-dessus de la pleine puissance (master vers 5 sur 10, préampli saturé), ce sont eux qui écrêtent ; le master est à plafonner dans le logiciel. Le mute LDR304 reste en amont.
 
 ## Vérification par simulation
 
@@ -319,15 +340,15 @@ L'ampli complet a été simulé dans ngspice, en version SLO-100 d'origine puis 
 
 | Mesure | SLO-100 | Version pilotable |
 | --- | --- | --- |
-| Sortie HP, canal OD (gain 7, master 3), 0,3 V à 1 kHz | 11,5 V crête, distorsion 60 % | 10,2 V crête (−1,1 dB), 63 % |
-| Idem à 100 Hz | 18,0 V crête, 27 % | 15,2 V crête (−1,5 dB), 27 % |
-| Canal crunch (gain 5), 0,3 V à 1 kHz | 11,2 V crête, 60 % | 10,1 V crête (−0,9 dB), 61 % |
+| Sortie HP, canal OD (gain 7, master 3), 0,3 V à 1 kHz | 11,5 V crête, distorsion 60 % | 11,5 V crête (+0,05 dB), 62 % |
+| Idem à 100 Hz | 18,0 V crête, 27 % | 16,9 V crête (−0,6 dB), 30 % |
+| Canal crunch (gain 5), 0,3 V à 1 kHz | 11,2 V crête, 61 % | 11,2 V crête (0,0 dB), 62 % |
 | Attaque du déphaseur pour environ 100 W | \~4 V crête | \~4 V crête |
 | Courant HT au repos | 169 mA | 177 mA (étage supplémentaire compris) |
-| Marge de phase de la contre-réaction, HP réel | 31° | 38° |
+| Marge de phase de la contre-réaction, HP réel | 31° | 40° |
 | Étage de gain supplémentaire | — | +11 dB à 1 kHz, +6 dB à 100 Hz |
 
-Modèles : tubes de Koren, transfo de sortie de 18,5 H avec fuites et capacités de bobinage estimées, HT représentée pour ces mesures par une source de 509 V à 45 Ω (le vrai redresseur est traité plus bas). Les puissances absolues restent optimistes ; les écarts entre les deux versions sont fiables. La version pilotable est 1 à 1,5 dB sous l'original en niveau, à distorsion égale : c'est l'atténuateur gardé avant la White CF pour sa marge, et le master le rattrape.
+Modèles : tubes de Koren, transfo de sortie de 18,5 H avec fuites et capacités de bobinage estimées, HT représentée pour ces mesures par une source de 509 V à 45 Ω (le vrai redresseur est traité plus bas). Les puissances absolues restent optimistes ; les écarts entre les deux versions sont fiables. En régime saturé, la version pilotable est au niveau de l'original, de 0 à −0,8 dB selon le canal et la fréquence, à distorsion égale. En petit signal elle reste 0,6 à 2,2 dB dessous entre 100 Hz et 1 kHz, comme en révision 0.3, et le master le rattrape.
 
 La simulation a imposé quatre corrections, déjà reportées plus haut :
 
@@ -342,7 +363,7 @@ Une seconde campagne a simulé ce que la première laissait de côté : l'alimen
 
 ### Alimentation réelle
 
-Le secteur passe maintenant par un modèle de transformateur (2 × 538 V crête à vide, 40 Ω et 20 mH par demi-enroulement) et deux diodes par branche, au lieu d'une source de 509 V à 45 Ω.
+Le secteur passe maintenant par un modèle de transformateur (2 × 538 V crête à vide, 40 Ω et 20 mH par demi-enroulement, amortis par 47 kΩ pour la stabilité du calcul) et deux diodes par branche, au lieu d'une source de 509 V à 45 Ω.
 
 | Mesure | SLO-100 | Version pilotable |
 | --- | --- | --- |
@@ -350,7 +371,7 @@ Le secteur passe maintenant par un modèle de transformateur (2 × 538 V crête 
 | B+2 au repos / à pleine puissance | 495 / 447 V | 493 / 445 V |
 | Ondulation à 100 Hz : B+1, B+2, préampli | 2,3 V ; 6 mV ; moins de 0,03 mV crête | 2,4 V ; 6 mV ; moins de 0,03 mV crête |
 | Puissance sur 4 Ω, déphaseur attaqué à 5 V crête | 127 W, distorsion 2,6 % | 130 W, 3,2 % |
-| Ronflette due à l'ondulation, master 3 / master 10 | −132 / −106 dB sous 100 W | −117 / −92 dB sous 100 W |
+| Ronflette due à l'ondulation, master 3 / master 10 | −132 / −106 dB sous 100 W | −117 / −93 dB sous 100 W |
 
 L'affaissement de 9 % à pleine puissance, contre un peu plus de 3 % avec le modèle simplifié, est typique d'un redressement silicium suivi d'une self ; il rapproche la puissance simulée des 100 W réels, le modèle de 6L6GC restant optimiste. La ronflette due à l'ondulation est négligeable dans les deux versions : celle du prototype viendra des filaments et du câblage. La version pilotable en a un peu plus que l'original ; le découplage ajouté au pont de grille du buffer de V1B lui a fait gagner 8 dB.
 
@@ -360,18 +381,18 @@ Chaque mode a été simulé en petit signal, réponse au HP de 10 Hz à 20 kHz, 
 
 | Mode | Effet simulé | Par rapport à l'original |
 | --- | --- | --- |
-| Canal OD | Distorsion 27 % à 100 Hz, 63 % à 1 kHz (300 mV) | Niveau −1,1 à −1,5 dB, même distorsion |
+| Canal OD | Distorsion 30 % à 100 Hz, 62 % à 1 kHz (300 mV) | Niveau 0 à −0,6 dB, même distorsion |
 | Crunch, clean | — | −0,6 à −1,4 dB |
 | Bright du canal clair | +5 dB vers 5 kHz | À 0,2 dB près |
 | Cold clipper 10 k / 4,4 k | +11 / +17 dB de gain avant saturation | Nouveau |
 | 4,4 k couplé en alternatif | +13 dB, polarisation froide gardée, harmonique 2 trois fois plus forte | Variante |
 | Découplages réduits | −2,8 dB à 100 Hz, −3,1 dB à 300 Hz | Nouveau |
 | Liaison de 2,2 nF | −3,2 dB à 60 Hz, −1,6 dB à 100 Hz | Nouveau |
-| Poussée | +4,4 dB vers l'étage de puissance ; 21 V crête au lieu de 15 V à 100 Hz | Nouveau |
+| Poussée | +4,1 dB vers l'étage de puissance ; 27 V crête au lieu de 17 V à 100 Hz | Nouveau |
 | Étage supplémentaire | +11 dB à 1 kHz, +6 dB à 100 Hz | Nouveau |
 | Preset serré (4,4 k, découplages réduits, 2,2 nF) | +17 dB à 1 kHz mais +12,5 dB à 60 Hz | Nouveau |
 
-Les modes de l'original sont reproduits à 1,5 dB près, à distorsion égale ; l'écart, surtout un niveau un peu plus bas, vient de l'atténuateur gardé avant la White CF, et le master le rattrape. La liaison de 2,2 nF agit peu en petit signal, sa coupure tombant vers 50 Hz ; un 1 nF la remonterait vers 110 Hz si l'effet est trop discret à l'écoute. Avec le réseau depth, les marges de stabilité de la contre-réaction restent celles de l'original, et la depth les améliore dans le grave.
+Les modes de l'original sont reproduits à moins de 1 dB près en régime saturé, à distorsion égale ; en petit signal le niveau reste un peu plus bas, jusqu’à 2,2 dB à 100 Hz en canal OD, et le master le rattrape. La liaison de 2,2 nF agit peu en petit signal, sa coupure tombant vers 50 Hz ; un 1 nF la remonterait vers 110 Hz si l'effet est trop discret à l'écoute. Avec le réseau depth, les marges de stabilité de la contre-réaction restent celles de l'original, et la depth les améliore dans le grave.
 
 ### Commutations et claquements
 
@@ -379,13 +400,13 @@ Les LDR sont simulées avec leur dynamique (63 % de la conductance en 2,5 ms à 
 
 | Commutation | Pic au HP | Verdict |
 | --- | --- | --- |
-| Canal, crunch/clean, bright, poussée, étage supplémentaire, découplages | moins de 0,1 à 25 mV (−61 à −116 dB sous 100 W) | Silencieuses |
+| Canal, crunch/clean, bright, poussée, étage supplémentaire, découplages | moins de 0,1 à 26 mV (−61 à −116 dB sous 100 W) | Silencieuses |
 | Liaison 2,2 / 20 nF, condensateurs gardés chargés par 4,7 MΩ | 1,6 mV (−85 dB) | Silencieuse |
-| La même, condensateur non sélectionné laissé flottant | 19 V (−4 dB) | À proscrire |
-| Cold clipper 39 k → 4,4 k, direct | 11 V (−8 dB), pendant 0,2 s | Claquement grave |
-| Le même, LDR à transition lente | 6,7 V (−13 dB) | Insuffisant |
-| Le même, mute engagé 5 ms avant | 1,5 V (−26 dB) | Insuffisant |
-| Le même, mute engagé 50 ms avant, relâché 300 ms après | 15 mV (−65 dB) | Retenu |
+| La même, condensateur non sélectionné laissé flottant | 20 V (−3 dB) | À proscrire |
+| Cold clipper 39 k → 4,4 k, direct | 13 V (−7 dB), pendant 0,2 s | Claquement grave |
+| Le même, LDR à transition lente | 6,9 V (−12 dB) | Insuffisant |
+| Le même, mute engagé 5 ms avant | 1,6 V (−25 dB) | Insuffisant |
+| Le même, mute engagé 50 ms avant, relâché 300 ms après | 17 mV (−65 dB) | Retenu |
 | Variante couplée en alternatif | Rien de mesurable | Sans claquement |
 
 Règle pour le logiciel : tout changement du cold clipper se fait sous mute, engagé 50 ms avant et relâché 300 ms après. Pendant un rappel de preset, les moteurs tournent plus longtemps : la règle ne coûte rien, et ne s'entend que si deux presets ne diffèrent que par le cold clipper.
@@ -396,13 +417,13 @@ Bruit thermique des résistances et bruit de grenaille des lampes, représenté 
 
 | Mesure | SLO-100 | Version pilotable |
 | --- | --- | --- |
-| Canal OD, master 3 | 28 mV au HP, 57,0 dB | 26 mV, 57,7 dB |
-| Canal OD, master 10 | 32,5 dB | 33,1 dB |
-| Crunch, master 3 | 73,5 dB | 73,2 dB |
-| Clean | 82,2 dB | 83,7 dB |
+| Canal OD, master 3 | 28 mV au HP, 57,0 dB | 26 mV, 57,8 dB |
+| Canal OD, master 10 | 32,5 dB | 33,2 dB |
+| Crunch, master 3 | 73,5 dB | 73,3 dB |
+| Clean | 82,2 dB | 83,6 dB |
 | Bruit ramené à l'entrée | 4,8 µV (34 nV/√Hz) | 4,8 µV |
 
-La remise à l'échelle n'ajoute de bruit nulle part. La résistance de grille de 68 kΩ de V1B fait à elle seule 97 % du souffle du canal OD. Comme le boîtier d'entrée attaque V1B en basse impédance, on peut la descendre à 10 ou 33 kΩ, soit 3 à 8 dB de souffle en moins, à valider au prototype pour la stabilité haute fréquence.
+La remise à l'échelle n'ajoute de bruit nulle part. L’étage de rattrapage de la révision 0.4 ajoute environ 0,2 mV au haut-parleur, sans effet mesurable sur ces rapports (0,1 dB). La résistance de grille de 68 kΩ de V1B fait à elle seule 97 % du souffle du canal OD. Comme le boîtier d'entrée attaque V1B en basse impédance, on peut la descendre à 10 ou 33 kΩ, soit 3 à 8 dB de souffle en moins, à valider au prototype pour la stabilité haute fréquence.
 
 ### Boîtier d'entrée
 
@@ -421,21 +442,21 @@ Réglages en échelles (spice/steps.py, multiplexeur à 50 Ω) : chaque position
 
 ### Charge des pistes des potentiomètres motorisés
 
-En l’état, le tone stack divisé par 10 et les masters dépassent les limites des ALPS RK168 (50 V AC et 0,05 W par piste) dès que le canal OD sature. L’entrée du tone stack reçoit alors 76 V crête, 63 V efficaces, et jusqu’à 129 V crête avec la poussée et l’étage supplémentaire : les courants sont dix fois ceux du SLO-100, dans des pistes cinq fois moins robustes.
+Jusqu’à la révision 0.3, le tone stack divisé par 10 et les masters dépassaient les limites des ALPS RK168 (50 V AC et 0,05 W par piste) dès que le canal OD saturait. L’entrée du tone stack recevait alors 76 V crête, 63 V efficaces, et jusqu’à 129 V crête avec la poussée et l’étage supplémentaire : des courants dix fois ceux du SLO-100, dans des pistes cinq fois moins robustes. La révision 0.4 baisse le niveau de 17,5 dB avant la White CF et le remonte d’autant entre les masters et le déphaseur. L’entrée du tone stack ne reçoit plus que 12 V crête au preset et 23 V dans le mode le plus poussé, et tous les potentiomètres sont dans leurs limites.
 
-| Potentiomètre | Preset (0,3 V crête sur V1B) | Mode le plus poussé | Avec le remède |
-| --- | --- | --- | --- |
-| Mid | charge 10 | 15 | 0,65 |
-| Bass | 5 | 9 | 0,29 |
-| Treble | 3,1 ; 54 V | 4,7 ; 65 V | 0,21 ; 14 V |
-| Masters | 1,0 ; 53 V | 1,1 ; 64 V | 0,04 ; 14 V |
-| Depth | 0,5 | 0,5 | 0,5 |
-| Presence | 0,1 | 0,1 | 0,1 |
-| Gains OD et Normal | 0,03 ; 13 V | 0,04 ; 13 V | 0,04 ; 13 V |
+| Potentiomètre | Révision 0.3, preset | Révision 0.3, poussé | Révision 0.4, preset | Révision 0.4, poussé |
+| --- | --- | --- | --- | --- |
+| Mid | charge 10 | 15 | 0,23 | 0,65 |
+| Bass | 5 | 9 | 0,11 | 0,28 |
+| Treble | 3,1 ; 54 V | 4,7 ; 65 V | 0,07 ; 8 V | 0,21 ; 14 V |
+| Masters | 1,0 ; 53 V | 1,1 ; 64 V | 0,02 ; 8 V | 0,05 ; 14 V |
+| Depth | 0,47 | 0,50 | 0,44 | 0,53 |
+| Presence | 0,10 | 0,08 | 0,11 | 0,15 |
+| Gains OD et Normal | 0,03 ; 13 V | 0,04 ; 13 V | 0,03 ; 13 V | 0,04 ; 13 V |
 
-La charge est la puissance dissipée dans le tronçon de piste le plus chargé, rapportée à ce qu’il admet : 1 est la limite. Pire cas sur 100 Hz, 1 kHz et 4 kHz et sur toutes les positions du treble, du bass et du mid (spice/pots\_stress.py). Les pots de gain ne passent 50 V que si la grille de V1B reçoit plus de 1 V crête, trois fois le niveau du preset.
+La charge est la puissance dissipée dans le tronçon de piste le plus chargé, rapportée à ce qu’il admet : 1 est la limite. Pire cas sur 100 Hz, 1 kHz et 4 kHz et sur toutes les positions du treble, du bass et du mid (spice/pots\_stress.py). Preset : les réglages de référence ; poussé : gain au maximum, cold clipper 4,4 k, étage supplémentaire, poussée et master au maximum ; 0,3 V crête sur la grille de V1B dans les deux cas. Les pots de gain ne dépendent pas du remède : ils restent dans leurs limites jusqu’à 1 V crête sur la grille de V1B, trois fois le niveau du preset (44 V, charge 0,4), et en sortent à 3 V (89 à 91 V, charge 1,6). Le logiciel borne donc le niveau que les VCA du boîtier d’entrée envoient à l’ampli.
 
-Remède proposé, pas encore reporté sur le schéma : baisser le niveau de 17,5 dB avant la White CF (1 MΩ en série devant l’atténuateur, 390 kΩ au lieu de 300 kΩ) et le remonter d’autant entre les masters et le déphaseur, par un gain de 7,5 sur le tampon de la VCA du gate. Le tone stack est linéaire : la réponse au HP ne bouge pas de plus de 0,2 dB et la poussée garde son pas (+4,1 dB au lieu de +4,4). En grand signal le niveau monte de 0,4 à 1,3 dB, parce que V3A et la White CF ne compriment plus (spice/stack\_level\_test.py). Avec 510 kΩ, soit 12,8 dB, le mid reste à 2 fois sa limite dans le mode le plus poussé.
+Le remède, sur le schéma depuis la révision 0.4 : 1 MΩ en série devant l’atténuateur (R320), 390 kΩ au lieu de 300 kΩ (R302), la liaison d’entrée ramenée de 0,1 µF à 22 nF (C301) pour garder la coupure grave, et un gain de 7,5 sur le tampon de la VCA du gate (68 kΩ / 10,5 kΩ, 2,2 µF en pied). Le tone stack est linéaire : la réponse au haut-parleur ne bouge pas de plus de 0,06 dB entre 40 Hz et 10 kHz, et la poussée garde son pas (+4,1 dB au lieu de +4,4). En grand signal le niveau monte de 0,3 à 1,2 dB, parce que V3A et la White CF ne compriment plus (spice/stack\_level\_test.py). Avec 510 kΩ au lieu de 1 MΩ, soit 12,8 dB, le mid resterait à 2 fois sa limite dans le mode le plus poussé.
 
 ### Corrections issues de cette campagne
 
@@ -443,7 +464,7 @@ Elles sont reportées dans les sections concernées, dans la nomenclature et dan
 
 1. Étage supplémentaire : atténuateur d'entrée 47 k / 15 k → 1 MΩ / 330 kΩ derrière 1 nF ; branché en permanence sur la plaque de V2A, il coûtait 4 dB au canal OD.
 2. Découplages de cathode de V1B et V2A commutés par relais : une LDR passante, environ 1 kΩ, leur coûtait 1,5 dB vers 300 Hz.
-3. White CF repolarisée (cellule de 10 kΩ, pont 820 kΩ / 1 MΩ, 8 mA) : elle recevait jusqu'à 110 V crête et écrêtait vers 95 V. Son atténuateur passe à 300 kΩ, entre deux liaisons, pour une LDR de poussée à 0 V continu.
+3. White CF repolarisée (cellule de 10 kΩ, pont 820 kΩ / 1 MΩ, 8 mA) : elle recevait jusqu'à 110 V crête et écrêtait vers 95 V. Son atténuateur passe à 300 kΩ (390 kΩ derrière 1 MΩ depuis la révision 0.4), entre deux liaisons, pour une LDR de poussée à 0 V continu.
 4. Depth : 100 kΩ linéaire avec 4,7 nF, au lieu de 100 kΩ log avec 47 nF.
 5. Buffer de V1B : pont de grille découplé par 0,47 µF puis 1 MΩ, liaison de 47 nF.
 6. Commutations : cold clipper sous mute, résistances de 4,7 MΩ sur la liaison 2,2 / 20 nF, noise gate après le TS.
@@ -452,7 +473,7 @@ Le modèle a aussi gagné la capacité de bobinage du transfo de sortie (470 pF 
 
 ## Schéma KiCad
 
-Le schéma complet est dessiné en KiCad : 9 feuilles et 668 composants, générés par script et vérifiés contre la simulation. Les éléments du modèle SPICE s'y retrouvent avec les mêmes nœuds et la même valeur, à la série normalisée près (huit écarts de 3 à 18 %), sauf les écarts voulus listés plus bas ; la TS et la HM-2 ont leurs propres modèles, auxquels la feuille du boîtier d’entrée est comparée de la même façon (78 éléments), et les échelles de leurs réglages sortent de spice/steps.py. Tout est publié sur [GitHub](https://github.com/Arnwald/slo-pilote) sous licence CERN-OHL-S v2.
+Le schéma complet est dessiné en KiCad : 9 feuilles et 680 composants, générés par script et vérifiés contre la simulation. Les éléments du modèle SPICE s'y retrouvent avec les mêmes nœuds et la même valeur, à la série normalisée près (huit écarts de 3 à 18 %), sauf les écarts voulus listés plus bas ; la TS et la HM-2 ont leurs propres modèles, auxquels la feuille du boîtier d’entrée est comparée de la même façon (78 éléments), et les échelles de leurs réglages sortent de spice/steps.py. Tout est publié sur [GitHub](https://github.com/Arnwald/slo-pilote) sous licence CERN-OHL-S v2.
 
 | Feuille | Contenu |
 | --- | --- |
@@ -463,7 +484,7 @@ Le schéma complet est dessiné en KiCad : 9 feuilles et 668 composants, génér
 | Boîtier d'entrée | buffer, TS808 en 9 V, clone de HM-2 en 9 V, insert, relais de chemin et de polarité |
 | Pilotage | alimentations ±15 V et 24 V, Raspberry Pi 4 B et HAT CAN, carte d'interface, registres des réglages de l'entrée, écran, encodeur, pédalier, MIDI, mesure du bias |
 | Commandes | 5 Motoron M2T256, moteurs et pistes capteur des 10 pots, LED des LDR, bobines des relais |
-| VCA et noise gate | mélange TS / HM-2 par deux VCA, tensions de commande, détection du gate, VCA entre masters et déphaseur |
+| VCA et noise gate | mélange TS / HM-2 par deux VCA, tensions de commande, détection du gate, VCA entre masters et déphaseur avec son gain de rattrapage, retour du chemin B après le préampli (K801) |
 | Commandes de l'entrée | échelles de résistances et multiplexeurs des réglages de la TS, de la HM-2 et de la fermeture du gate, nappe depuis la carte d'interface |
 
 Chaque broche porte le nom de son nœud, repris de la simulation. On peut donc déplacer les composants dans KiCad sans rien débrancher, puis redessiner les liaisons au fil de l'implantation.
@@ -496,6 +517,14 @@ Révision 0.3 du 26 décembre 2026 :
 - Le vérificateur compare aussi le boîtier d’entrée aux modèles de la TS et de la HM-2, et les six échelles à spice/steps.json.
 - Châssis : dixième bouton (Blend) en façade, pas des boutons ramené de 42 à 37 mm ; embases Ethernet et M12 du robot au panneau arrière.
 
+Révision 0.4 du 26 décembre 2026 :
+
+- Tone stack et masters 17,5 dB plus bas, pour les pistes des potentiomètres : R320 (1 MΩ) en série devant l’atténuateur, R302 de 300 à 390 kΩ, C301 de 0,1 µF à 22 nF.
+- Rattrapage sur le tampon de la VCA du gate (U807A) : R852 68 kΩ, R853 10,5 kΩ, C834 2,2 µF film, R854 10 kΩ en série à l’entrée. Le modèle SPICE reprend cet étage, écrêtage à ±13 V compris.
+- Retour du chemin B après le préampli : relais K801 entre la VCA B et la sommation, convertisseur courant-tension sur U803B (R858 15 kΩ, C836 180 pF, R857 100 Ω), deuxième cellule de U808 (R855 30 kΩ, R856 500 Ω, C835 560 pF) ; bobine sur la vingtième sortie de commande.
+- Châssis : implantation sous le châssis refaite en deux niveaux, panneau arrière sur deux rangées, passages des fils du transfo de sortie et de la self déplacés ; les plans passent à six feuilles.
+- Modèle : 47 kΩ en parallèle sur les inductances de fuite du transformateur d’alimentation, pour la stabilité numérique du calcul de l’affaissement ; les autres résultats ne changent pas.
+
 ## Câblage et implantation
 
 La simulation ne voit ni les boucles de masse, ni les couplages entre fils, ni les filaments : sur un ampli de ce gain, ce sont eux qui décident de la ronflette, du souffle et de la stabilité. Les règles ci-dessous sont classées par importance.
@@ -526,10 +555,11 @@ La simulation ne voit ni les boucles de masse, ni les couplages entre fils, ni l
 - Potentiomètres motorisés : piste audio en câble blindé court ; piste capteur et moteur dans un faisceau basse tension séparé, qui ne longe pas les fils audio.
 - LDR et relais soudés sur la carte, au nœud qu'ils commutent ; leurs commandes arrivent en paires torsadées.
 - L'ordre physique suit le schéma : V1 près de l'entrée, puis les étages par gain croissant, le déphaseur et les lampes de puissance à l'autre bout.
+- Depuis la révision 0.4, le tone stack et les masters travaillent 17,5 dB plus bas, et le tampon de la VCA du gate amplifie 7,5 fois ce qu’il reçoit, parasites compris : câble blindé court entre la sélection des masters et la carte du gate, placée contre le tone stack, loin des fils de plaque et du fil de contre-réaction.
 
 ### Pilotage et basse tension
 
-- Électronique de pilotage dans son boîtier blindé ; I²C et PWM des moteurs arrêtés une fois le preset appliqué ; le Pi, qui tourne en permanence, reste dans son boîtier d'acier.
+- Électronique de pilotage sous son plateau d’acier, du côté de l’alimentation ; I²C et PWM des moteurs arrêtés une fois le preset appliqué ; le Pi, qui tourne en permanence, reste sous ce plateau.
 - Moteurs : 100 nF aux bornes de chacun, ferrite en série, fils torsadés ; drivers en roue libre au repos.
 - Mesure du bias : entrées ADC protégées par 10 kΩ en série et des diodes d'écrêtage ; une lampe qui flashe peut envoyer une impulsion sur la résistance de 1 Ω.
 - Toutes les LDR travaillent à moins de 5 V continu, grâce à l'atténuateur de poussée placé entre deux condensateurs de liaison : la tenue d'isolement entre LED et cellule n'est jamais sollicitée.
@@ -543,7 +573,7 @@ La première mise sous tension se fait par étapes, avec une lampe série de 60 
 3. Lampes de préampli seules, standby fermé : contrôler B+3 à B+5 et les cellules dédiées.
 4. Avec les 6L6GC et la charge fictive : régler chaque lampe vers 38 mA, soit 38 mV aux bornes de sa résistance de 1 Ω (environ 63 % de la dissipation maximale).
 5. Comparer au tableau ci-dessous ; un écart de ±10 % est normal, les lampes réelles variant de ±20 %.
-6. Sinus de 1 kHz à 100 mV : suivre le signal étage par étage à l'oscilloscope.
+6. Sinus de 1 kHz à 100 mV : suivre le signal étage par étage à l'oscilloscope. Il baisse de 22 dB à l’atténuateur d’avant la White CF et remonte de 17,5 dB (×7,5) au tampon de la VCA du gate : vérifier ce gain, et 0 V continu à sa sortie.
 7. Signal carré de 1 kHz sur la charge fictive, presence au minimum puis au maximum : pas d'oscillation ni de sonnerie prolongée. Sinon, porter le condensateur entre les plaques du déphaseur de 47 pF à 100 pF, ou ajouter un réseau RC sur le secondaire.
 8. Pleine puissance sur la charge fictive, puis seulement les haut-parleurs, à faible volume.
 
@@ -593,43 +623,44 @@ L'angle est un goniomètre : le chariot du micro roule sur un arc denté centré
 
 Les fichiers (modèle CadQuery paramétrique, STEP, STL, notes de pilotage CAN) sont dans le dossier [`robot/`](../robot/).
 
-## Proposition : la HM-2 en parallèle du préampli
+## La HM-2 en parallèle du préampli
 
-Cette section décrit une idée qui n’est pas dans le schéma 0.3. Elle est simulée, pas construite : à décider.
+Ce retour est dans le schéma depuis la révision 0.4. Il est simulé, pas construit : son dosage et sa polarité se régleront à l’écoute.
 
-Aujourd’hui les deux chemins de l’entrée se mélangent avant la grille de V1B : tout ce qui sort de la HM-2 repasse par le préampli saturé. L’idée est de pouvoir envoyer le chemin B après le préampli, entre les masters et le déphaseur. La tête donne alors trois sons au lieu d’un : le SLO serré, la HM-2 seule dans l’étage de puissance et le haut-parleur, et les deux superposés, comme on le ferait en studio avec deux amplis. Ce n’est pas une boucle d’effets : aucun jack, le chemin reste interne.
+Par défaut, les deux chemins de l’entrée se mélangent avant la grille de V1B : tout ce qui sort de la HM-2 repasse par le préampli saturé. Le relais K801 peut envoyer le chemin B après le préampli, entre les masters et le déphaseur. La tête donne alors trois sons au lieu d’un : le SLO serré, la HM-2 seule dans l’étage de puissance et le haut-parleur, et les deux superposés, comme on le ferait en studio avec deux amplis. Ce n’est pas une boucle d’effets : aucun jack, le chemin reste interne.
 
-Ce qu’il faut ajouter :
+Ce que la révision 0.4 ajoute :
 
-- un relais K504 (G6K-2, un contact) : le courant de sortie de la cellule B de U802 va soit sur MIX\_SUM comme aujourd’hui, soit sur la moitié libre de U803, montée en convertisseur courant-tension (15 kΩ ∥ 180 pF, soit +6 dB à 0 V de commande ; il en faut 2,8 pour égaler le préampli au master 2,5) ;
-- un câble blindé jusqu’à la carte du gate, puis 30 kΩ vers la cellule 2 de U808, inutilisée aujourd’hui : sortie sur GV\_SUM, commande reliée à CV\_G, si bien que le gate coupe le retour comme le reste ;
-- une sortie libre de U707 et un canal libre d’ULN2803 pour la bobine.
+- le relais K801 (G6K-2, un contact utilisé) : le courant de sortie de la cellule B de U802 va sur MIX\_SUM au repos, et sur la moitié libre de U803 quand la bobine est excitée ; cette moitié est montée en convertisseur courant-tension (R858 15 kΩ ∥ C836 180 pF, soit +6 dB à 0 V de commande ; il en faut 4,2 pour égaler le préampli au master 2,5) ;
+- un câble blindé jusqu’à la carte du gate, puis R855 (30 kΩ) vers la deuxième cellule de U808 : sortie sur GV\_SUM, commande reliée à CV\_G, si bien que le gate coupe le retour comme le reste ;
+- la vingtième sortie de commande (DRV20) et son canal d’ULN2803 pour la bobine.
 
-Aucun circuit intégré ni aucune voie de CNA de plus ; la polarité du chemin B se choisit déjà par K503. Ce retour et le remède proposé pour les pistes des potentiomètres utilisent deux cellules distinctes de U808 : ils sont indépendants.
+Aucun circuit intégré ni aucune voie de CNA de plus ; la polarité du chemin B se choisit déjà par K503. Le retour a sa propre cellule de U808 et entre après le gain de rattrapage des masters : il ne dépend pas du remède des pistes.
 
 ### Ce que dit la simulation
 
-Un riff de synthèse (mi grave étouffé en doubles croches à 150 à la noire, accents en accord de mi, puis l’accord tenu) traverse toute la chaîne : pédales aux positions de leurs échelles, mélangeur, tête complète, charge haut-parleur. Canal OD, gain 6, clipper 10 k, découplages réduits, master à 2,5, soit 11,4 V efficaces sur la prise 4 Ω. Le tableau donne l’écart de la tension au haut-parleur par rapport à la TS808 seule dans le préampli, par bandes d’une octave.
+Un riff de synthèse (mi grave étouffé en doubles croches à 150 à la noire, accents en accord de mi, puis l’accord tenu) traverse toute la chaîne : pédales aux positions de leurs échelles, mélangeur, tête complète, charge haut-parleur. Canal OD, gain 6, clipper 10 k, découplages réduits, master à 2,5, soit 13,0 V efficaces sur la prise 4 Ω. Le tableau donne l’écart de la tension au haut-parleur par rapport à la TS808 seule dans le préampli, par bandes d’une octave.
 
 | Cas | Notes étouffées, 80 à 100 Hz | 630 Hz à 1 kHz | Au-dessus de 4 kHz | Accord tenu, 80 Hz |
 | --- | --- | --- | --- | --- |
-| Mélange avant le préampli, réglage de départ (VCA B à −46 dB) | +2,3 dB | +0,2 dB | 0 dB | 0 dB |
-| Mélange avant le préampli, niveaux égaux (VCA B à −17 dB) | +6,5 dB | +2,5 à +4,3 dB | 0 dB | +2,9 dB |
-| HM-2 seule avant le préampli | +7 dB | +2,7 à +5,8 dB | −0,3 à −1,3 dB | +4,1 dB |
-| HM-2 seule après le préampli | +2 dB | +5,3 à +6,9 dB | −7 à −12 dB | +10,1 dB |
-| Mélange après le préampli, niveaux égaux | −2 à −2,4 dB | +4,5 à +5,3 dB | −1 à −2,8 dB | +6,9 dB |
+| Mélange avant le préampli, réglage de départ (VCA B à −46 dB) | +2 dB | +0,2 dB | 0 dB | 0 dB |
+| Mélange avant le préampli, niveaux égaux (VCA B à −17 dB) | +6,0 à +6,4 dB | +2,4 à +4,2 dB | −0,3 à +0,1 dB | +2,7 dB |
+| HM-2 seule avant le préampli | +6,6 à +6,9 dB | +2,6 à +5,6 dB | −0,5 à −1,3 dB | +4,1 dB |
+| HM-2 seule après le préampli | +2,1 à +2,7 dB | +5,2 à +6,8 dB | −7 à −12 dB | +10,6 dB |
+| Mélange après le préampli, niveaux égaux | −1,8 à −2,2 dB | +4,4 à +5,1 dB | −1 à −2,7 dB | +7,1 dB |
 
 ![Tension au haut-parleur selon l'endroit où entre la HM-2 : chaque chemin seul, puis l'écart au SLO seul pour les mélanges avant et après le préampli](../sound/out/retour_hm2.png)
 
 *Tension au haut-parleur sur les notes étouffées et les accents du riff, par bandes d’une octave. a : chaque chemin seul. b : écart au SLO seul quand on ajoute la HM-2. Un seul extrait de deux secondes, guitare de synthèse, sans réponse de baffle.*
 
-- Avant le préampli, la HM-2 garde l’aigu du SLO, et dès qu’elle arrive au niveau de la TS elle prend la main : le mélange à niveaux égaux est à 2 dB près la HM-2 seule, avec 6 à 7 dB de grave en plus sur les notes étouffées.
+- Avant le préampli, la HM-2 garde l’aigu du SLO, et dès qu’elle arrive au niveau de la TS elle prend la main : le mélange à niveaux égaux est à 1,5 dB près la HM-2 seule, avec 6 dB de grave en plus sur les notes étouffées.
 - Après le préampli, elle garde sa voix (bosse autour de 800 Hz, aigu 7 à 12 dB plus bas) et s’ajoute au son du SLO sans le remplacer : les médiums montent de 5 dB, le grave des notes étouffées ne gonfle pas, l’accord tenu gagne 7 dB à 80 Hz.
-- La polarité compte. Dans ce sens, les deux chemins s’ajoutent de 250 Hz à 5 kHz et se retranchent en partie sous 200 Hz. Retour inversé, le niveau total baisse de 2,4 dB, le grave des notes étouffées remonte de 4 dB et tout ce qui est entre 250 Hz et 4 kHz baisse de 2 à 6 dB. Ce sont deux voicings, au choix par preset.
+- La polarité compte. Dans ce sens, les deux chemins s’ajoutent de 250 Hz à 5 kHz et se retranchent en partie sous 200 Hz. Retour inversé, le niveau total baisse de 2,5 dB, le grave des notes étouffées remonte de 4,5 dB et tout ce qui est entre 250 Hz et 4 kHz baisse de 2 à 6,5 dB. Ce sont deux voicings, au choix par preset.
 
-### Ce qui reste à trancher
+### Ce qui reste à régler
 
 - Le retour arrive après les masters : le logiciel doit faire suivre son niveau à la position du master. Un preset « scie seule » a le master à zéro, donc aucun souffle de préampli.
+- Le relais K801 bascule sous le fondu du gate, comme le cold clipper sous mute ; son claquement n’a pas été simulé.
 - La HM-2 en retour ne passe pas par le tone stack : son timbre se règle par ses Color Mix, le presence et le depth.
 - La phase entre les deux chemins dépend des notes jouées ; un passe-tout dans le retour pourrait l’aligner, à juger à l’écoute.
 - La guitare est une synthèse additive et il n’y a pas de réponse de baffle : la simulation compare des spectres, elle ne dit pas ce qui sonne bien. Scripts et résultats dans le dossier [`sound/`](../sound/) du dépôt.
@@ -639,17 +670,17 @@ Un riff de synthèse (mi grave étouffé en doubles croches à 150 à la noire, 
 La simulation couvre maintenant tout le circuit, alimentation, commutations et bruit compris ; ce qui reste se règle au prototype ou chez les fournisseurs.
 
 - [ ] Potentiomètres motorisés : la série ALPS RK16812MG est arrêtée. Acheter dès maintenant les valeurs encore en stock : 5 × 100 k lin (DigiKey, Mouser), 3 × 100 k log (Audiophonics), 2 × 10 k log (Conrad). Le treble et le presence utilisent des 100 k lin avec 24,9 k en parallèle.
-- [ ] Pistes des pots : le tone stack et les masters dépassent les limites des ALPS dès que le canal OD sature. Décider du remède (17,5 dB de moins avant la White CF, autant de gain après les masters), puis le reporter sur le schéma.
+- [ ] Pistes des pots : remède reporté en révision 0.4 (tone stack et masters 17,5 dB plus bas, gain de 7,5 après les masters). Au prototype : mesurer le souffle et la ronflette que ramasse l’étage de rattrapage, et vérifier à l’oscilloscope les tensions de piste du treble et des masters (14 V efficaces au plus). Si le signal carré montre une sonnerie en haute fréquence, essayer 47 pF en parallèle sur R852 (coupure vers 50 kHz).
 - [ ] Électrolytiques 10 µF ≥ 550 V introuvables : film 10 µF 630 V à la place, même valeur.
 - [ ] Fixer à l'écoute : l'apport de l'étage supplémentaire (+11 dB simulés), la variante du cold clipper 4,4 k (continu sous mute, ou alternatif sans claquement) et la plage du depth (100 kΩ lin. ou boucle divisée par 10).
 - [ ] Au prototype : polarisation des 6L6GC, stabilité au signal carré sur charge résistive avec presence au minimum, ronflette ; essayer 10 à 33 kΩ en grid stopper de V1B.
 - [ ] Baffle : 4 Eminence Karnivore 16 Ω (chiffrés), ou 2 Karnivore et 2 Vintage 30.
 - [ ] Entrée : enregistrer des DI de référence, recaler la TS et la HM-2 bloc par bloc, puis le blend sur l'ampli en partant de −4 et −46 dB ; essayer les deux polarités du chemin B.
-- [ ] Chemin B après le préampli : décider du retour proposé (un relais et la cellule libre de la VCA du gate). S’il est retenu, l’ajouter au schéma, puis écouter les deux polarités et régler la loi qui fait suivre le retour au master.
+- [ ] Chemin B après le préampli : le retour est au schéma depuis la révision 0.4 (relais K801). Écouter les deux polarités, régler la loi qui fait suivre le retour au master, et vérifier que la bascule de K801 ne s’entend pas sous le fondu du gate.
 - [ ] Au prototype : écouter les pas des réglages des pédales (1 à 3 dB), vérifier qu'un changement de position ne s'entend pas sous le fondu, et le brochage des ADG406 et ADG408.
 - [ ] Hors tête : le Whammy en pédale devant l'entrée ; l'égaliseur d'après baffle, le delay et la reverb dans la DAW.
-- [ ] Pilotage : valider la boucle de position des pots (Motoron et MCP3208) et leur étalonnage, la correction en température des VCA et le démarrage du Pi en lecture seule ; borner dans le logiciel le niveau des VCA (1 V crête sur la grille de V1B) et le master (13 V crête au déphaseur).
-- [ ] Implantation sous le châssis : à refaire pour les cartes actuelles ; la zone prévue à l’arrière droit ne loge pas l'entrée, l’interface et le Pi.
+- [ ] Pilotage : valider la boucle de position des pots (Motoron et MCP3208) et leur étalonnage, la correction en température des VCA et le démarrage du Pi en lecture seule ; borner dans le logiciel le niveau des VCA (1 V crête sur la grille de V1B) et le master (13 V crête au déphaseur) ; ajouter aux presets l’état de K801 et le niveau du retour.
+- [ ] Implantation sous le châssis : refaite sur plan, en deux niveaux. À valider pièces en main avant de faire découper la tôle : hauteur des trois cartes empilées de l’entrée, connecteurs du panneau arrière sous le plateau de pilotage, écrous du transfo d’alimentation.
 - [ ] Robot de micro : imprimer un segment d'arc et le chariot d'angle pour valider les roues V et l'engrènement avant le reste ; choisir un pied court à embase lourde.
 - [ ] Spécifier les transformateurs, choisir la self, dessiner le turret board et la carte d'interface à partir du schéma KiCad.
 

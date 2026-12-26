@@ -1,6 +1,6 @@
 {
  "structure": [],
- "spice_ok": 165,
+ "spice_ok": 170,
  "spice_tol": [
   "Cb3 40u → C105 47µ 550 V (+18 %)",
   "Rat1 94000 → R210 91k (-3 %)",
@@ -29,6 +29,8 @@
   "Lw1",
   "Rw2",
   "Lw2",
+  "Rlw1",
+  "Rlw2",
   "D1a (redresseur : voir D101-D104)",
   "D1b (redresseur : voir D101-D104)",
   "D2a (redresseur : voir D101-D104)",
@@ -39,7 +41,15 @@
   "Vbiasb1",
   "Vbiasb2",
   "Vin",
-  "Egate",
+  "Bgi",
+  "Rga",
+  "Cga",
+  "Dgp",
+  "Vgcp",
+  "Dgn",
+  "Vgcn",
+  "Egb",
+  "Bgate",
   "L1",
   "L2",
   "L3",
@@ -55,8 +65,8 @@
   "Rload"
  ],
  "kicad_extra": [],
- "n_parts": 668,
- "n_nets": 574,
+ "n_parts": 680,
+ "n_nets": 586,
  "global_nets": [
   "+5V_PI",
   "+9V_HM",
@@ -158,5 +168,5 @@
  ],
  "box_bad": [],
  "ladders_ok": 6,
- "kicad_extra_count": 383
+ "kicad_extra_count": 390
 }

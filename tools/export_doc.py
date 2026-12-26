@@ -23,6 +23,7 @@ EMB = [
 IMG = [
     "![Rendu de face : grille perforée, lampes allumées, façade à dix boutons motorisés](../mech/out/rendu_facade.png)",
     "![Implantation vue de dessus du châssis](../mech/out/implantation_dessus.png)",
+    "![Implantation sous le châssis, vues de dessus par transparence : niveau haut contre la tôle, niveau bas sous le plateau de pilotage](../mech/out/implantation_dessous.png)",
     "![Robot de micro devant le HP du haut à gauche : modules linéaires, arc denté centré sur la capsule, servo d'angle derrière le micro, SM57 au bord du cache à 45°](../robot/web/rendu_robot_micro.jpg)",
     "![Tension au haut-parleur selon l'endroit où entre la HM-2 : chaque chemin seul, puis l'écart au SLO seul pour les mélanges avant et après le préampli](../sound/out/retour_hm2.png)",
 ]
@@ -58,7 +59,7 @@ def main(src, date_text):
     md, n = re.subn(r"^(Tension au haut-parleur sur les notes étouffées .*)$", r"*\1*", md, flags=re.M)
     assert n == 1, n
     # links to a block of the working doc become GitHub heading anchors
-    md, n = re.subn(r"\(#m4a7sfdbc0h\.88318\)", "(#proposition--la-hm-2-en-parallèle-du-préampli)", md)
+    md, n = re.subn(r"\(#m4a7sfdbc0h\.88318\)", "(#la-hm-2-en-parallèle-du-préampli)", md)
     assert "(#m4a7sfdbc0h." not in md, "lien interne non converti"
     md = md.replace("How_the_Saldano_SLO-100_Works", "How_the_Soldano_SLO-100_Works")
     md = re.sub(r"\| (chassis|capot)\\_developpe\.dxf \|", lambda m: f"| [`{m.group(1)}_developpe.dxf`](../mech/out/dxf/{m.group(1)}_developpe.dxf) |", md)

@@ -16,22 +16,26 @@ Conception en cours. Rien n'est encore construit ni mesuré : tout ce qui suit e
 |---|---|---|
 | Dossier de conception | choix, calculs, résultats de simulation, câblage, mise en route | [`docs/conception.md`](docs/conception.md) |
 | Simulation | modèle ngspice complet (préampli, tone stack, puissance, alimentation réelle, commutations, bruit), TS808 et HM-2, premiers calculs en Python | [`spice/`](spice/), [`sim/`](sim/) |
-| Schéma | KiCad 7, 9 feuilles, 668 composants, vérifié automatiquement contre les modèles SPICE (ampli, TS808, HM-2) | [`kicad/`](kicad/) |
-| Nomenclature | 82 lignes sourcées (79 pour la tête, 3 pour le baffle), environ 2 120 CHF pour la tête ; liste de commande complète (668 composants, liens, livraison en Suisse) | [`bom/`](bom/) |
-| Châssis | plans PDF, DXF de découpe laser, rendus | [`mech/`](mech/) |
+| Schéma | KiCad 7, 9 feuilles, 680 composants, vérifié automatiquement contre les modèles SPICE (ampli, TS808, HM-2) | [`kicad/`](kicad/) |
+| Nomenclature | 82 lignes sourcées (79 pour la tête, 3 pour le baffle), environ 2 140 CHF pour la tête ; liste de commande complète (680 composants, liens, livraison en Suisse) | [`bom/`](bom/) |
+| Châssis | plans PDF en six feuilles, DXF de découpe laser, implantation sous le châssis, rendus | [`mech/`](mech/) |
 | Robot de micro | modèle CadQuery paramétrique, STEP et STL des pièces imprimées, contrôle d'interférence, maquette 3D | [`robot/`](robot/) |
-| Écoute simulée | riff de synthèse dans toute la chaîne (pédales, tête, charge HP) ; sert à évaluer une proposition non intégrée : le retour de la HM-2 après le préampli | [`sound/`](sound/) |
+| Écoute simulée | riff de synthèse dans toute la chaîne (pédales, tête, charge HP) ; compare la HM-2 mélangée avant le préampli et renvoyée après lui par le relais K801 | [`sound/`](sound/) |
 
-Révision 0.3 du schéma (26 décembre 2026) : réglages de la TS et de la HM-2 par échelles de résistances et multiplexeurs, treble et presence sur des 100 kΩ lin, repères recoupés avec la liste de commande et le châssis (dixième bouton en façade, embases Ethernet et robot à l'arrière). La révision 0.2 (8 novembre 2026) avait apporté le Raspberry Pi 4 comme contrôleur unique, l'entrée TS808 ∥ HM-2 dosée par VCA avec un bouton Blend motorisé, le noise gate analogique après le préampli, et la fin des composants CMS. L'historique des choix est dans les commits.
+Révision 0.4 du schéma (26 décembre 2026) :
 
-**Point ouvert important.** Le contrôle de décembre 2026 montre que le tone stack divisé par 10 et les masters dépassent les limites des potentiomètres motorisés ALPS (50 V AC, 0,05 W par piste) dès que le canal OD sature : jusqu'à dix fois la charge admise sur le mid. Un remède est chiffré mais pas encore reporté sur le schéma (`spice/pots_stress.py`, `spice/stack_level_test.py`, section Vérification du dossier).
+- Le tone stack et les masters travaillent 17,5 dB plus bas, et un étage à ampli op rend ce niveau entre les masters et le déphaseur, sur la carte de la VCA du gate. Jusqu'à la révision 0.3, les potentiomètres motorisés ALPS (50 V AC et 0,05 W par piste) recevaient dix à quinze fois la charge admise sur le mid dès que le canal OD saturait ; ils sont maintenant à 0,65 fois leur limite au plus, en simulation (`spice/pots_stress.py`, `spice/stack_level_test.py`).
+- La HM-2 peut rejoindre l'ampli après le préampli, entre les masters et le déphaseur, par le relais K801 : le SLO serré, la HM-2 seule dans l'étage de puissance, ou les deux superposés ([`sound/`](sound/)).
+- L'implantation sous le châssis est refaite en deux niveaux, avec un panneau arrière sur deux rangées (`mech/out/implantation_dessous.png`, sixième feuille des plans).
+
+La révision 0.3 (même jour) avait apporté les réglages de la TS et de la HM-2 par échelles de résistances et multiplexeurs, le treble et le presence sur des 100 kΩ lin, et le recoupement des repères avec la liste de commande et le châssis. La révision 0.2 (8 novembre 2026) avait apporté le Raspberry Pi 4 comme contrôleur unique, l'entrée TS808 ∥ HM-2 dosée par VCA avec un bouton Blend motorisé, le noise gate analogique après le préampli, et la fin des composants CMS. L'historique des choix est dans les commits.
 
 ## Architecture
 
-- **Préampli** : le chemin de distorsion du SLO-100 est conservé (quatre étages en 12AX7 et cold clipper). Les impédances sont divisées par 5 sur les gains et par 10 sur le tone stack et les masters, pour des potentiomètres motorisés de 100 kΩ au plus. Une White cathode follower en 12AU7 attaque le tone stack, un buffer 12AU7 suit V1B, et un étage de gain supplémentaire est commutable. Pas de boucle d'effets.
+- **Préampli** : le chemin de distorsion du SLO-100 est conservé (quatre étages en 12AX7 et cold clipper). Les impédances sont divisées par 5 sur les gains et par 10 sur le tone stack et les masters, pour des potentiomètres motorisés de 100 kΩ au plus. Une White cathode follower en 12AU7 attaque le tone stack, un buffer 12AU7 suit V1B, et un étage de gain supplémentaire est commutable. Le tone stack et les masters reçoivent 17,5 dB de moins que dans l'original, pour les pistes des potentiomètres ; un ampli op les rend avant le déphaseur. Pas de boucle d'effets.
 - **Puissance** : 4 × 6L6GC, transformateurs Tube-Town TT-SLO100, polarisation réglable lampe par lampe et mesurée par le contrôleur.
 - **Pilotage** : un Raspberry Pi 4 B pour la tête et le robot, relié à la régie en Ethernet (page web, OSC, MIDI), sans Wi-Fi ; dix potentiomètres ALPS RK16812MG motorisés à deux pistes (audio et capteur de position), menés par cinq Pololu Motoron M2T256 ; LDR VTL5C1 et relais pour les commutations ; HAT CAN pour le robot. Modules et circuits en boîtier traversant uniquement.
-- **Entrée** : buffer, puis Tube Screamer TS808 et clone de HM-2 (schéma Boss) en parallèle, tous leurs réglages (drive, tone, dist, Color Mix) mémorisés par preset grâce à des échelles de résistances 1 % commutées par des multiplexeurs analogiques ADG406, chacun dosé par une VCA AS2164 et un bouton Blend motorisé, avec une prise d'insert pour comparer le clone à une vraie HM-2. Noise gate analogique : détection sur la guitare propre, VCA entre les masters et le déphaseur.
+- **Entrée** : buffer, puis Tube Screamer TS808 et clone de HM-2 (schéma Boss) en parallèle, tous leurs réglages (drive, tone, dist, Color Mix) mémorisés par preset grâce à des échelles de résistances 1 % commutées par des multiplexeurs analogiques ADG406, chacun dosé par une VCA AS2164 et un bouton Blend motorisé, avec une prise d'insert pour comparer le clone à une vraie HM-2. Un relais peut envoyer la HM-2 après le préampli plutôt qu'avant. Noise gate analogique : détection sur la guitare propre, VCA entre les masters et le déphaseur.
 - **Robot de micro** : trois servos pas à pas en boucle fermée sur bus CAN, pour la position radiale de la capsule, sa distance au tissu et l'angle du micro. L'angle est un goniomètre centré sur la capsule, si bien que les trois réglages restent indépendants.
 
 ![Robot de micro devant le HP du haut à gauche](robot/web/rendu_robot_micro.jpg)
@@ -46,7 +50,7 @@ kicad/    générateur (kgen.py, slo_sch.py) et vérificateur (check_sch.py) du 
 bom/      nomenclature sourcée (xlsx), liste de commande (commande_suisse.xlsx, mouser_import.csv) et leurs générateurs
 mech/     châssis : géométrie, plans PDF, DXF de découpe, rendus
 robot/    robot de micro : CAO, pièces STEP et STL, contrôles, maquette 3D (web/robot_micro.html)
-sound/    écoute simulée : riff de synthèse, chaîne complète, comparaison des mélanges avant et après le préampli
+sound/    écoute simulée : riff de synthèse, chaîne complète, HM-2 mélangée avant le préampli ou renvoyée après lui
 tools/    mise en forme de l'export du dossier de conception
 ```
 

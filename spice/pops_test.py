@@ -52,7 +52,7 @@ def run(case):
     nobleed = p.pop("nobleed", False)
     kw = dict(gain_od=0.7, master=0.3)
     kw.update(p)
-    probes = ["sec", "jn", "piin"]
+    probes = ["sec", "jn", "piin", "pidr"]      # piin: after the masters ; pidr: at the phase inverter, after the make-up stage
     if nobleed:
         # unselected 2.2 nF left floating since power-up (no bleeder): uncharged, so its grid side
         # sits at the plate voltage (258 V). Emulated by holding n22 at 258 V until just before T0.
@@ -76,7 +76,8 @@ def run(case):
     res = dict(case=case, pre_mV=round(1e3 * float(pre), 3), peak_V=round(pk, 4),
                peak_dB_re_100W=round(20 * np.log10(max(pk, 1e-9) / VFS), 1),
                settle_10mV_s=round(settle, 3), jn_peak_V=round(float(np.abs(s["jn"][t >= T0]).max()), 3),
-               piin_peak_V=round(float(np.abs(s["piin"][t >= T0]).max()), 3), cpu_s=round(dt, 1))
+               piin_peak_V=round(float(np.abs(s["piin"][t >= T0]).max()), 3),
+               pidr_peak_V=round(float(np.abs(s["pidr"][t >= T0]).max()), 3), cpu_s=round(dt, 1))
     # downsampled trace for plots
     tt = np.linspace(T0 - 0.05, tstop, 600)
     res["trace_t"] = [round(x, 4) for x in tt]

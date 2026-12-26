@@ -166,12 +166,6 @@ def top_render(path):
     ax.set_aspect("equal")
     ax.axis("off")
     ax.add_patch(Rectangle((0, 0), g.W, g.D, fc="#f3f4f6", ec="#111", lw=1.2))
-    tp = g.top_plate()
-    for z in tp.zones:
-        if z[4].startswith("Dessous"):
-            ax.add_patch(Rectangle((z[0], z[1]), z[2] - z[0], z[3] - z[1], fill=False, ec="#9ca3af",
-                                   lw=0.8, ls=(0, (3, 2))))
-            ax.text(z[0] + 3, z[1] + 3, z[4].replace("Dessous : ", "dessous : "), fontsize=6, color="#6b7280")
     for box, lab in ((g.PT_BOX, "Transfo d'alimentation\n6,1 kg"), (g.OT_BOX, "Transfo de sortie\n3,7 kg"),
                      (g.CH_BOX, "Self")):
         ax.add_patch(Rectangle((box[0], box[1]), box[2] - box[0], box[3] - box[1], fc="#374151", ec="#111"))
@@ -194,7 +188,119 @@ def top_render(path):
     plt.close(fig)
 
 
+def under_render(path):
+    """Under-chassis layout on its two levels, drawn from above through the top plate: same x and y as the
+    drilling plan."""
+    fig = plt.figure(figsize=(12, 11.4), dpi=150, facecolor="white")
+    tp = g.top_plate()
+    fill = {"audio": "#fde7cf", "ht": "#e5e7eb", "ctl": "#dbeafe", "front": "#f3f4f6"}
+    lv_split = g.TRAY_Z            # depth below the top plate where level 2 starts
+
+    def kind(lab):
+        if lab.startswith(("préampli", "VCA", "tone", "compartiment")):
+            return "audio"
+        if lab.startswith(("alimentation HT", "filtrage", "transfo")):
+            return "ht"
+        return "front" if lab.startswith("pots") else "ctl"
+
+    def base(ax, title):
+        ax.set_xlim(-12, g.W + 12)
+        ax.set_ylim(-34, g.D + 36)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.add_patch(Rectangle((0, 0), g.W, g.D, fc="#ffffff", ec="#111", lw=1.2))
+        ax.text(0, g.D + 28, title, fontsize=9, weight="bold", ha="left", va="bottom")
+        for i, lab in enumerate(g.KNOBS):
+            ax.text(g.KNOB_X0 + i * g.KNOB_PITCH, -5, lab, fontsize=4.8, ha="right", rotation=35, va="top", rotation_mode="anchor")
+        for x, lab in ((24, "Power"), (58, "Standby"), (118, "Écran"), (172, "Encodeur"), (g.INPUT_X, "Entrée")):
+            ax.text(x, -5, lab, fontsize=4.8, ha="right", rotation=35, va="top", rotation_mode="anchor")
+        ax.text(-7, g.D / 2, "AVANT en bas", rotation=90, fontsize=6.5, va="center", ha="right", color="#374151")
+
+    def rear(ax, upper):
+        """Rear connectors of one row: the room they take inside (with plug or lugs) and their names."""
+        for (x, z, knd, lab), bx in zip(g.REAR, g.rear_boxes()):
+            if (bx[4] < lv_split) != upper:
+                continue
+            ax.add_patch(Rectangle((bx[0], bx[1]), bx[2] - bx[0], bx[3] - bx[1], fc="none", ec="#b91c1c", lw=0.7,
+                                   hatch="////", zorder=6))
+            ax.plot([x, x], [g.D, g.D + 3], color="#111", lw=0.6)
+            ax.text(x, g.D + 4.5, lab.split(" (")[0].split(" : ")[0].replace("Embase IEC + fusible secteur", "Secteur"),
+                    fontsize=4.8, ha="left", rotation=35, va="bottom", rotation_mode="anchor")
+
+    def zone(ax, z, ghost=False):
+        x0, y0, x1, y1, lab, lvl = z
+        if ghost:
+            ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="none", ec="#c4c8cf", lw=0.7, ls=(0, (3, 2)), zorder=1))
+            return
+        if "Ø" in lab:
+            ax.add_patch(Circle(((x0 + x1) / 2, (y0 + y1) / 2), (x1 - x0) / 2, fc=fill[kind(lab)], ec="#6b7280", lw=0.8, zorder=2))
+            ax.text((x0 + x1) / 2, (y0 + y1) / 2, lab.replace(" torique", "\ntorique"), fontsize=5.2, ha="center", va="center",
+                    color="#111", zorder=5)
+            return
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=fill[kind(lab)], ec="#6b7280", lw=0.8, zorder=2))
+        narrow = x1 - x0 < 60
+        txt = lab if narrow or x1 - x0 > 280 else lab.replace(" : ", " :\n", 1)
+        ax.text((x0 + x1) / 2, (y0 + y1) / 2, txt, fontsize=5.6 if narrow else 6.2, ha="center", va="center", color="#111",
+                zorder=5, rotation=90 if narrow else 0)
+
+    # ---- level 1: against the top plate
+    a1 = fig.add_axes([0.03, 0.52, 0.94, 0.45])
+    base(a1, f"Niveau haut : contre le dessus du châssis, sur {g.TRAY_Z:g} mm")
+    for box, lab, left in ((g.PT_BOX, "transfo d'alim.\n(au-dessus)", True), (g.OT_BOX, "transfo de sortie (au-dessus)", False),
+                           (g.CH_BOX, "self (au-dessus)", False)):
+        a1.add_patch(Rectangle((box[0], box[1]), box[2] - box[0], box[3] - box[1], fill=False, ec="#9ca3af", lw=0.8,
+                               ls=(0, (1, 2)), zorder=6))
+        a1.text(box[0] + 2 if left else box[2] - 2, box[1] + (42 if left else 2), lab, fontsize=4.6, color="#6b7280", va="bottom",
+                ha="left" if left else "right", zorder=9)
+    for z in g.UNDER:
+        if z[5] != 2:
+            zone(a1, z)
+    for lab, x in g.POWER:
+        a1.add_patch(Circle((x, g.POWER_Y), 17, fc="white", ec="#c2410c", lw=1.0, zorder=7))
+        a1.text(x, g.POWER_Y, lab.split()[0], fontsize=6, ha="center", va="center", zorder=8)
+    for lab, x in g.PREAMP:
+        a1.add_patch(Circle((x, g.PREAMP_Y), 11, fc="white", ec="#c2410c", lw=1.0, zorder=7))
+        a1.text(x, g.PREAMP_Y, lab.split()[0], fontsize=5.5, ha="center", va="center", zorder=8)
+    for h in tp.holes:
+        if "passage fils" in h.label:
+            a1.add_patch(Circle((h.x, h.y), h.d / 2, fc="white", ec="#111", lw=0.9, zorder=7))
+            a1.text(h.x, h.y, "fils", fontsize=4.4, ha="center", va="center", color="#111", zorder=8)
+    pcx, pcy = (g.PT_BOX[0] + g.PT_BOX[2]) / 2, (g.PT_BOX[1] + g.PT_BOX[3]) / 2
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            a1.add_patch(Circle((pcx + sx * g.PT_HOLES[0] / 2, pcy + sy * g.PT_HOLES[1] / 2), 4.5, fc="#9ca3af", ec="#374151",
+                                lw=0.5, zorder=7))
+    rear(a1, True)
+
+    # ---- level 2: under the tray
+    a2 = fig.add_axes([0.03, 0.05, 0.94, 0.45])
+    base(a2, f"Niveau bas : sous le plateau, sur {g.H - g.T_CH - g.TRAY_Z - 1:.0f} mm jusqu'au fond")
+    for z in g.UNDER:
+        if z[5] == 1:
+            zone(a2, z, ghost=True)
+        elif z[5] == 0:
+            zone(a2, z)
+    tray = next(z for z in g.UNDER if z[5] == 2)
+    a2.add_patch(Rectangle((tray[0], tray[1]), tray[2] - tray[0], tray[3] - tray[1], fc="#eff6ff", ec="#2563eb", lw=1.4, zorder=2))
+    a2.text(tray[2] - 3, tray[1] + 3, "plateau de pilotage\n(acier 1 mm, amovible)", fontsize=5.6, color="#1d4ed8",
+            va="bottom", ha="right", zorder=6)
+    for x0, y0, x1, y1, lab, hgt in g.TRAY_PARTS:
+        plug = lab.startswith("fiches")
+        a2.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="none" if plug else "#dbeafe", ec="#2563eb", lw=0.7,
+                               ls=(0, (2, 2)) if plug else "-", zorder=3))
+        a2.text((x0 + x1) / 2, (y0 + y1) / 2, lab.replace(" + ", "\n+ ") if x1 - x0 < 70 else lab, fontsize=5.8,
+                ha="center", va="center", color="#1e3a8a", zorder=7)
+    rear(a2, False)
+    fig.text(0.03, 0.026, "Vues de dessus par transparence, mêmes X et Y que le plan de perçage. Orange : audio. Gris : haute tension et "
+             "alimentations. Bleu : pilotage.", fontsize=7, color="#374151")
+    fig.text(0.03, 0.012, "Hachures rouges : place prise par les embases arrière et leurs fiches. Pastilles grises : écrous du transfo "
+             "d'alimentation. Tireté gris : zones du niveau haut.", fontsize=7, color="#374151")
+    fig.savefig(path, dpi=150, facecolor="white")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     front_render(OUT + "/rendu_facade.png")
     top_render(OUT + "/implantation_dessus.png")
+    under_render(OUT + "/implantation_dessous.png")
     print("ok")

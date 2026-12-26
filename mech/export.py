@@ -256,6 +256,8 @@ def sheet_top(pdf):
     tp = g.top_plate()
     vx.add_patch(Rectangle((0, 0), g.W, g.D, fill=False, lw=0.9, ec=CUTC))
     for z in tp.zones:
+        if z[4].startswith("Dessous"):
+            continue                   # the layout under the chassis has its own sheet (F6)
         vx.add_patch(Rectangle((z[0], z[1]), z[2] - z[0], z[3] - z[1], fill=False, lw=0.4,
                                ec=ZONEC, ls=(0, (2, 2))))
         vx.text((z[0] + z[2]) / 2, z[3] - 4, z[4], fontsize=3.6, ha="center", color="#6b7280")
@@ -339,6 +341,39 @@ def sheet_shell(pdf, sflat, bplate, gr):
     plt.close(fig)
 
 
+def sheet_under(pdf, under_png):
+    fig = plt.figure(figsize=A3)
+    ax = frame(fig, "Implantation sous le châssis", 6, "deux niveaux, indicatif")
+    img = plt.imread(under_png)
+    axi = fig.add_axes([20 / 420, 36 / 297, 250 / 420, 248 / 297])
+    axi.imshow(img)
+    axi.axis("off")
+    lv2 = g.H - g.T_CH - g.TRAY_Z - 1.0
+    notes = [
+        "Rien de cette planche n'est découpé : les cartes se fixent sur entretoises, percées au montage.",
+        f"Niveau haut ({g.TRAY_Z:g} mm sous le dessus) : tout ce qui porte la haute tension et le signal des lampes.",
+        f"Niveau bas ({lv2:.0f} mm) : plateau d'acier de 1 mm tenu par des colonnettes de {g.TRAY_Z:g} mm ;",
+        "  la carte d'interface, le Raspberry Pi et le module 24 V sont vissés dessous, côté fond.",
+        "  Le plateau fait écran entre le pilotage et l'alimentation ; un rebord plié le ferme côté audio.",
+        "Compartiment d'entrée : cloison en L et couvercle en acier de 1 mm, sur toute la hauteur.",
+        f"  Trois cartes 160 × 90 à {g.STACK_Z[0]:g}, {g.STACK_Z[1]:g} et {g.STACK_Z[2]:g} mm du dessus, composants vers le fond ;",
+        "  les jacks d'insert passent sous la carte du fond, qui reste nue derrière eux (57 × 32 mm).",
+        f"Embases arrière : secteur et fusible HT à {g.Z_UP:g} mm du bord inférieur (niveau haut),",
+        f"  toutes les autres à {g.Z_LOW:g} mm (niveau bas). Les traversées Ethernet et USB reçoivent une fiche",
+        "  à l'intérieur : 70 mm de dégagement, de part et d'autre du Raspberry Pi.",
+        "Passages de fils : transfo d'alimentation Ø 25, transfo de sortie Ø 22, self Ø 12,5 (passe-fils).",
+        "Les écrous du transfo d'alimentation dépassent de 10 mm sous le dessus : carte d'alimentation HT sur",
+        "  entretoises de 15 mm, transfo torique et condensateurs placés entre eux.",
+        "Cotes supposées pour les pièces à recevoir : condensateurs 470 µF Ø 35 × 50 et 220 µF Ø 25 × 56 couchés,",
+        "  transfo torique 10 VA Ø 55 × 30, module 24 V 109 × 52 × 33,5, Raspberry Pi 4 et HAT 85 × 56 × 30.",
+        "  À reprendre pièces en main avant de percer.",
+    ]
+    for i, t in enumerate(notes):
+        ax.text(278, 270 - i * 6.2, t, fontsize=5.6, color=INK)
+    pdf.savefig(fig)
+    plt.close(fig)
+
+
 def main(render_png):
     flat = g_flat = chassis_flat()
     poly, holes, bends, reliefs = flat
@@ -356,6 +391,7 @@ def main(render_png):
         sheet_walls(pdf)
         sheet_flat(pdf, g_flat)
         sheet_shell(pdf, sp, bp, gr)
+        sheet_under(pdf, os.path.join(os.path.dirname(render_png), "implantation_dessous.png"))
     xs = [p[0] for p in poly]
     ys = [p[1] for p in poly]
     return dict(chassis_flat=(round(max(xs) - min(xs), 1), round(max(ys) - min(ys), 1)),

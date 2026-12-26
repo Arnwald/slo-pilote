@@ -69,7 +69,7 @@ ITEMS = [
     ("Alimentation HT", "", "Polarisation : 2 × 100 µF 160 V, 4 ajustables 25 k, 4 × 1 Ω 1 %", "", TT, "", 1, 9.00, 0.19, "EUR", E,
      "Prise 60 V du transfo d'alimentation ; réglage de −43 à −66 V"),
 
-    ("Préampli et déphaseur", "", "Résistances couche métal 1/2 W 1 % (toute la tête)", "", TT, "", 77, 0.12, 0.19, "EUR", E,
+    ("Préampli et déphaseur", "", "Résistances couche métal 1/2 W 1 % (toute la tête)", "", TT, "", 78, 0.12, 0.19, "EUR", E,
      "Liste exacte par valeur : kicad/nomenclature_kicad.csv ; les 4 × 1 Ω sont comptées avec la polarisation"),
     ("Préampli et déphaseur", "", "Résistances 1–3 W (cathodes de V3A et V6A, plaque de V6B, White CF, écrans)", "", TT, "", 8, 0.40,
      0.19, "EUR", E, ""),
@@ -130,7 +130,8 @@ ITEMS = [
     ("Pilotage", "U606", "Mesure du bias (ampli op quadruple 3,3 V)", "MCP6004-I/P (DIP-14)", ELEC, "", 1, 2.00, 0.19, "EUR", E, ""),
     ("Pilotage", "", "Carte d'interface traversante, connecteurs, nappes, câble de la barrette des moteurs", "", LOCAL, "", 1, 25.00, 0.19,
      "EUR", E, "Plaque à pastilles ou circuit imprimé traversant commandé nu"),
-    ("Pilotage", "", "Boîtier de blindage", "", LOCAL, "", 1, 8.00, 0.19, "EUR", E, ""),
+    ("Pilotage", "", "Plateau de pilotage et cloison du compartiment d'entrée (acier 1 mm plié)", "", LOCAL, "", 1, 20.00, 0.19, "EUR", E,
+     "Voir l'implantation sous le châssis (mech/)"),
 
     ("Boîtier d'entrée et gate", "U802, U808", "Quadruple VCA (mélange TS / HM-2 ; noise gate)", "Alfa AS2164 (DIP-16)", ED,
      "https://electricdruid.net/product/as2164-quad-vca/", 2, 5.75, 0.0, "GBP", E, "5,75 £ hors TVA relevés chez Thonk ; brochage SSM2164 / V2164"),
@@ -151,10 +152,10 @@ ITEMS = [
      1, 10.00, 0.19, "EUR", E, "Valeurs dans spice/steps.json"),
     ("Boîtier d'entrée et gate", "U502, U504, U809", "Régulateurs 78L09 et sonde de température", "2 × 78L09, DS18B20", ELEC, "", 1, 4.00,
      0.19, "EUR", E, ""),
-    ("Boîtier d'entrée et gate", "K501–K503", "Relais signal (TS, insert, polarité du chemin B)", "Omron G6K-2", ELEC, "", 3, 2.00, 0.19,
-     "EUR", E, ""),
-    ("Boîtier d'entrée et gate", "", "Passifs (film, électrolytiques, résistances 1 %) et diodes", "", ELEC, "", 1, 15.00, 0.19, "EUR", E,
-     ""),
+    ("Boîtier d'entrée et gate", "K501–K503, K801", "Relais signal (TS, insert, polarité du chemin B, chemin B après le préampli)",
+     "Omron G6K-2", ELEC, "", 4, 2.00, 0.19, "EUR", E, ""),
+    ("Boîtier d'entrée et gate", "", "Passifs (film, électrolytiques, résistances 1 %), diodes et plaques à pastilles 160 × 100", "",
+     ELEC, "", 1, 25.00, 0.19, "EUR", E, "Trois cartes dans le compartiment d'entrée, une petite pour la VCA du gate"),
 
     ("Connectique et façade", "", "Jack d'entrée", "Neutrik NMJ4HC-S", TT,
      "https://tubetown.net/ttstore/en/components-10662/jacks-plugs/jacks-6-3-mm", 1, 1.65, 0.19, "EUR", R, ""),

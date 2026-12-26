@@ -1,4 +1,4 @@
-"""Simulated listening test of a proposal: a return for the HM-2 path after the preamp.
+"""Simulated listening test of the return of path B after the preamp (relay K801, schematic 0.4).
 
 Variants (speaker voltage at the 4 ohm tap, 48 kHz, two seconds: ten sixteenth notes of the riff, then the chord):
 
@@ -6,7 +6,7 @@ Variants (speaker voltage at the 4 ohm tap, 48 kHz, two seconds: ten sixteenth n
   preset         the starting mix: TS808 + HM-2 added before the head (VCA B at -46 dB)
   scie_pre       HM-2 alone before the head, at the level the TS path has there (VCA B at -17 dB)
   melange_pre    TS808 + HM-2 at equal levels before the head (VCA B at -17 dB), sum at the level of the TS alone
-  scie           HM-2 alone entering between the masters and the phase inverter (the proposal), preamp silent
+  scie           HM-2 alone entering after the preamp, at the gate VCA (K801 on), preamp silent
   melange        TS808 into the preamp + HM-2 after it, each at the level it has alone
   melange_inv    the same with the return inverted (relay K503)
   melange_eq     both paths 3.6 dB lower, so that the mix reaches the speaker at the level of one path alone
@@ -44,12 +44,14 @@ if __name__ == "__main__":
                              "melange_eq", "melange_eq_inv", "melange_eq-6"]
     if "serre" in which:
         y, dt = chain.amp(GA * ts, **AMP)
-        np.save(f"{OUT}/serre.npy", y["sec"]); np.save(f"{OUT}/serre_piin.npy", y["piin"])
-        print("serre", round(dt), "s ; HP", round(rms(y["sec"]), 2), "V eff. ; déphaseur", round(rms(y["piin"]), 3), "V eff.", flush=True)
-    k = rms(np.load(f"{OUT}/serre_piin.npy")) / rms(hm)
+        np.save(f"{OUT}/serre.npy", y["sec"]); np.save(f"{OUT}/serre_pidr.npy", y["pidr"])
+        print("serre", round(dt), "s ; HP", round(rms(y["sec"]), 2), "V eff. ; déphaseur", round(rms(y["pidr"]), 3), "V eff., crête",
+              round(float(np.max(np.abs(y["pidr"]))), 2), "V", flush=True)
+    # 0 dB for the return: the level the preamp path has at the phase inverter (after the make-up stage)
+    k = rms(np.load(f"{OUT}/serre_pidr.npy")) / rms(hm)
     print("niveau du retour pour 0 dB :", round(20 * np.log10(k), 1), "dB sur la sortie de la HM-2", flush=True)
     # EQ: both paths lowered by the same amount so that the mix reaches the speaker at about the level of each
-    # path alone (the two add up partly in phase: 17.3 V for 11.4 V and 10.9 V)
+    # path alone (the two add up partly in phase: 19.3 V for 13.0 V and 12.7 V)
     EQ = 0.66
     jobs = {"preset": (GA * ts + GB * hm, None, 1.0), "scie": (0 * ts, k * hm, 1.0), "melange": (GA * ts, k * hm, 1.0),
             "melange_inv": (GA * ts, -k * hm, 1.0), "melange_eq": (GA * ts, EQ * k * hm, EQ),
@@ -68,4 +70,5 @@ if __name__ == "__main__":
         vin, post, pg = jobs[name]
         y, dt = chain.amp(vin, post=post, pre_gain=pg, **AMP)
         np.save(f"{OUT}/{name}.npy", y["sec"])
-        print(name, round(dt), "s ; HP", round(rms(y["sec"]), 2), "V eff.", flush=True)
+        print(name, round(dt), "s ; HP", round(rms(y["sec"]), 2), "V eff. ; déphaseur crête",
+              round(float(np.max(np.abs(y["pidr"]))), 2), "V", flush=True)

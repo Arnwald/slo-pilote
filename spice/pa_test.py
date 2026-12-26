@@ -9,9 +9,8 @@ def pi_drive(variant, amp, f=1000.0):
 tran {1/f/200:.4g} {50/f:.6g} {40/f:.6g}
 wrdata {out} v(sec) v(piin)
 .endc"""
-    net = slo.netlist(variant, vin_spec="0", analysis=an, master=0.0)
-    net = "\n".join(l for l in net.split("\n") if not l.startswith("Rldr3"))
-    net = net.replace(".end", f"Vpi pis 0 SIN(0 {amp} {f})\nRpis pis piin 1k\n.end")
+    # drive_pi: the source drives the phase inverter itself, behind the masters and the gate stage
+    net = slo.netlist(variant, vin_spec=f"SIN(0 {amp} {f})", analysis=an, master=0.0, drive_pi=True)
     cir = tempfile.mktemp(suffix=".cir", dir=HERE)
     open(cir, "w").write(net)
     subprocess.run(["ngspice", "-b", cir], cwd=HERE, capture_output=True, text=True, timeout=600)

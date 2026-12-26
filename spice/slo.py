@@ -9,7 +9,10 @@ With default arguments the netlist is identical to v1 (OD channel, crunch divide
 HT models
   psu="ideal" : DC source of 509 V behind 45 ohm feeding the SLO filter chain (v1 model).
   psu="real"  : centre-tapped secondary, two series diodes per leg, winding resistance and
-                leakage inductance per half (psu_par overrides vpk, rw, ll).
+                leakage inductance per half (psu_par overrides vpk, rw, ll, rdamp). rdamp across each leakage
+                inductance stands for the losses of the transformer at high frequency: without it the leakage
+                rings with the diodes at 350 kHz, far above the time step, and the solver can pump B+1 up to
+                850 V (seen once, on the sag test, when an unrelated part of the netlist changed).
 """
 import math
 
@@ -74,6 +77,12 @@ def relay(name, a, b, state):
     return switch(name, a, b, state, RLY_ON, RLY_OFF, 0.3e-3, 0.3e-3)
 
 
+# make-up gain of the gate VCA buffer U807A (1 + 68 k / 10.5 k) and its output swing on +/-15 V
+GATE_GAIN = 1 + 68.0 / 10.5
+GATE_CLIP = 13.0
+CW0_ATT = "22n"      # C301 once the 1 Meg is in series (0.1 uF without it)
+
+
 def netlist(variant="orig", gain_od=0.7, gain_n=0.5, treble=0.5, bass=0.5, mid=0.5,
             master=0.3, presence=0.5, vin_spec="0", bias=-55.0, extra=False, push=False,
             analysis="", rload=4.0,
@@ -81,14 +90,33 @@ def netlist(variant="orig", gain_od=0.7, gain_n=0.5, treble=0.5, bass=0.5, mid=0
             clipper="39k", bypass="full", cc_v2a="20n", depth=None, depth_net=None,
             psu="ideal", psu_par=None, sw=None, load="r", noise_req=False, buf_filter=None,
             wcf_filter=False, bias_offsets=None, gain_od_law="lin", drive_pi=False, clipper_mode="dc", push_net="dc0",
-            cex="1n", rex1="1Meg", rex2="330k", rwat="300k", bypass_sw="relay",
-            rwa="3.3k", rwk="1k", rdw="10k", rwb1="820k", gate_buf=False):
+            cex="1n", rex1="1Meg", rex2="330k", rwat=None, bypass_sw="relay",
+            rwa="3.3k", rwk="1k", rdw="10k", rwb1="820k", gate_buf=False,
+            stack_att=None, rser="1Meg", gate_gain=None, cw0=None):
     """sw: dict overriding any switch state, keys among
     ldr1 ldr2 ldr3 ldr4 ldrx mute push br cr1 cr2 cl1 cl2 bp1 bp2 dir ext cc20 cc22
-    gate_buf: noise-gate VCA between the master selection (piin) and the PI coupling capacitor, taken as an
-    ideal unity buffer (op-amp buffer, VCA at 0 dB, I/V converter) driving node pidr.
+    stack_att (final design of the mod, on by default): the tone stack runs 17.5 dB lower so that its motorised
+    pots stay within their ratings (pots_stress.py). A series resistor rser ahead of the push attenuator
+    (R302 = rwat becomes 390 k) lowers the level at the grid of the White cathode follower, and the buffer of
+    the gate VCA (U807A) makes it up with a gain of gate_gain between the masters (piin) and the phase inverter
+    (pidr). That stage is an op-amp on +/-15 V: its output is limited to +/-GATE_CLIP volts. The coupling
+    capacitor ahead of the 1 Meg (cw0) drops from 0.1 uF to 22 nF: same low-frequency corner as before.
+    gate_buf: with stack_att off, the same stage as an ideal unity buffer (as drawn up to revision 0.3).
+    drive_pi leaves the stage out: the source then drives the phase inverter itself.
     """
     m = variant == "mod"
+    if stack_att is None:
+        stack_att = m
+    if rwat is None:
+        rwat = "390k" if stack_att else "300k"
+    # feedback leg of U807A: 10.5 k as built, or the value that gives the gain asked for
+    rgg = "10.5k" if gate_gain is None else f"{68e3 / max(gate_gain - 1, 1e-6):.6g}"
+    if gate_gain is None:
+        gate_gain = GATE_GAIN if stack_att else 1.0
+    if cw0 is None:
+        # the coupling capacitor now sees 1 Meg more: smaller, so that the response below 40 Hz stays that of
+        # revision 0.3 (stack_level_test.py)
+        cw0 = CW0_ATT if stack_att else "0.1u"
     if buf_filter is None:
         buf_filter = m          # filtered grid bias for the V1B buffer is part of the final design
     sw = dict(sw or {})
@@ -107,11 +135,12 @@ def netlist(variant="orig", gain_od=0.7, gain_n=0.5, treble=0.5, bass=0.5, mid=0
     if psu == "ideal":
         L += ["Vraw raw 0 509", "Rsrc raw b1 45"]
     else:
-        pp = dict(vpk=538.0, rw=40.0, ll=0.02, f=50.0)
+        pp = dict(vpk=538.0, rw=40.0, ll=0.02, f=50.0, rdamp="47k")
         pp.update(psu_par or {})
         # phase 72 deg: the operating point starts near the loaded steady state, short settling
         L += [f"Vs1 s1 0 SIN(0 {pp['vpk']} {pp['f']} 0 0 72)", f"Vs2 0 s2 SIN(0 {pp['vpk']} {pp['f']} 0 0 72)",
               f"Rw1 s1 s1r {pp['rw']}", f"Lw1 s1r s1l {pp['ll']}", f"Rw2 s2 s2r {pp['rw']}", f"Lw2 s2r s2l {pp['ll']}",
+              f"Rlw1 s1r s1l {pp['rdamp']}", f"Rlw2 s2r s2l {pp['rdamp']}",
               "D1a s1l s1m DR", "D1b s1m b1 DR", "D2a s2l s2m DR", "D2b s2m b1 DR"]
     L += ["Cb1 b1 0 200u", "Rbl b1 0 440k", "Lch b1 b2x 10", "Rch b2x b2 90", "Cb2 b2 0 100u"]
     L += ["Rd3 b2 b3 13k"] if m else ["Rd3 b2 b3 10k"]
@@ -246,7 +275,11 @@ def netlist(variant="orig", gain_od=0.7, gain_n=0.5, treble=0.5, bass=0.5, mid=0
     else:
         if push_net == "dc0":
             # attenuator moved between two coupling caps: the push LDR sits at 0 V DC
-            L += ["Rk3a k3a 0 100k", "Cw0 k3a w0 0.1u", "Rbw0 w0 0 220k", f"Rwat w0 w1 {rwat}", "Cw1 w1 gw 0.1u"]
+            if stack_att:
+                L += ["Rk3a k3a 0 100k", f"Cw0 k3a wx {cw0}", f"Rser wx w0 {rser}"]
+            else:
+                L += ["Rk3a k3a 0 100k", f"Cw0 k3a w0 {cw0}"]
+            L += ["Rbw0 w0 0 220k", f"Rwat w0 w1 {rwat}", "Cw1 w1 gw 0.1u"]
             L += switch("push", "w0", "w1", sw.get("push", "on" if push else "off"))
         else:
             L += ["Rk3a k3a 0 100k", "Cw0 k3a w0 0.1u", "Rwat w0 gw 330k"]
@@ -281,9 +314,27 @@ def netlist(variant="orig", gain_od=0.7, gain_n=0.5, treble=0.5, bass=0.5, mid=0
     rtail = "14.3k" if scaled10 else "10k"
     if drive_pi:
         L += [f"Vin pis 0 {vin_spec}", "Rpis pis piin 1k"]
-    if gate_buf:
-        L += ["Egate pidr 0 piin 0 1"]
-    L += [f"Cpi {'pidr' if gate_buf else 'piin'} g5b 0.02u", "Rgl5b g5b pt 1Meg", "Rgl5a g5a pt 1Meg"]
+    gate = (gate_buf or (m and stack_att)) and not drive_pi
+    if gate:
+        if m and stack_att:
+            # U807A: 10 k in series with its input, gain 1 + 68 k / 10.5 k above 7 Hz (the 2.2 uF keeps the DC gain
+            # at 1), output limited by the +/-15 V rails; then the gate VCA at unity and its I/V stage (U807B),
+            # limited the same way
+            L += ["Rgin piin gin 10k"]
+            gin = "gin"
+            if noise_req:
+                L += ["Rnqg gin gnq 3.9k"]        # OPA2134: 8 nV/rtHz ; the gain network makes its own noise
+                gin = "gnq"
+            # op-amp: 8 MHz gain-bandwidth, open-loop gain 1e5, output held within +/-GATE_CLIP by two clamps
+            vcl = GATE_CLIP - 0.36
+            L += [f"Bgi 0 gva I = 1m*(V({gin})-V(gfb))", "Rga gva 0 100Meg", "Cga gva 0 20p",
+                  "Dgp gva gcp DX", f"Vgcp gcp 0 {vcl:g}", "Dgn gcn gva DX", f"Vgcn gcn 0 {-vcl:g}",
+                  "Egb gvb 0 gva 0 1",
+                  "Rgf gvb gfb 68k", f"Rgg gfb gx {rgg}", "Cgg gx 0 2.2u",
+                  f"Bgate pidr 0 V = max(min(V(gvb), {GATE_CLIP:g}), -{GATE_CLIP:g})"]
+        else:
+            L += [f"Bgate pidr 0 V = max(min({gate_gain:.6g}*V(piin), {GATE_CLIP:g}), -{GATE_CLIP:g})"]
+    L += [f"Cpi {'pidr' if gate else 'piin'} g5b 0.02u", "Rgl5b g5b pt 1Meg", "Rgl5a g5a pt 1Meg"]
     tube("5b", "p5b", "g5b", "pk", "12AX7")
     tube("5a", "p5a", "g5a", "pk", "12AX7")
     L += ["Rpk pk pt 470", f"Rtail pt nfb {rtail}",

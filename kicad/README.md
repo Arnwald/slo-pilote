@@ -9,12 +9,12 @@ Les symboles du projet sont dans `slo-pilote/slo.kicad_sym`, déclarée dans la 
 |---|---|---|
 | Alimentation | secteur, transfo TT-SLO100, redressement, B+1 à B+5 et cellules dédiées, polarisation individuelle, surélévation des filaments, terre | 1xx |
 | Préampli | V1B, buffer V6A, diviseurs OD et Normal, V1A, V2A, liaison commutable, étage supplémentaire V6B, cold clipper V2B, V3B, V3A | 2xx |
-| Tone stack et déphaseur | atténuateur de poussée, White CF (V4), tone stack ÷10, masters, mute, déphaseur V5 (attaqué par la VCA du gate), presence et depth | 3xx |
+| Tone stack et déphaseur | atténuateur de 22 dB avec sa poussée (R320, R302, LDR301), White CF (V4), tone stack ÷10, masters, mute, déphaseur V5 (attaqué par la VCA du gate), presence et depth | 3xx |
 | Puissance | 4 × 6L6GC, mesure du courant, transfo de sortie, sélecteur d'impédance | 4xx |
 | Boîtier d'entrée | buffer, Tube Screamer TS808 d'origine en 9 V, clone HM-2 (schéma Boss MIJ) en 9 V, insert, relais de chemin et de polarité | 5xx |
 | Pilotage | alimentations ±15 V et 24 V, Raspberry Pi 4 B avec HAT CAN, carte d'interface (2 × MCP3208, 2 × MCP4822, 1-Wire, 3 × 74HC595 et nappe vers l'entrée), écran, encodeur, pédalier, MIDI, mesure du bias | 6xx |
 | Commandes | 5 Motoron M2T256 pour les 10 pots ALPS (9 de l'ampli et le Blend), pistes capteur, LED des LDR et bobines des relais | 7xx |
-| VCA et noise gate | mélange TS / HM-2 par deux VCA AS2164, tensions de commande, détection du gate sur la guitare, VCA du gate entre masters et déphaseur | 8xx |
+| VCA et noise gate | mélange TS / HM-2 par deux VCA AS2164, tensions de commande, détection du gate sur la guitare, VCA du gate entre masters et déphaseur avec le gain qui rattrape l'atténuateur (U807A, ×7,5), retour du chemin B après le préampli (K801, U803B, deuxième cellule de U808) | 8xx |
 | Commandes de l'entrée | drive et tone de la TS, dist et Color Mix de la HM-2, fermeture du gate : échelles de résistances 1 % lues par 5 ADG406 et un ADG408 | 9xx |
 
 Chaque broche porte le nom de son nœud (étiquette locale, globale entre feuilles, ou symbole d'alimentation) ; les broches
@@ -29,11 +29,11 @@ python3 check_sch.py slo-pilote   # contrôle de structure + comparaison au mod�
 python3 bom_sch.py                # nomenclature exacte par valeur -> nomenclature_kicad.csv
 ```
 
-Résultat du contrôle (`check_result.json`, `check_result.txt`) : 668 composants, 574 nœuds, aucune broche isolée, toutes les unités placées.
-Des 173 éléments du modèle SPICE qui correspondent à un composant (`spice/slo.py`, variante `mod`, alimentation réelle, polarisation
-individuelle), 165 sont retrouvés avec les mêmes nœuds et la même valeur à la série normalisée près (8 écarts de 3 à 18 %, listés) et
-8 sont des écarts voulus. Le modèle est appelé avec `gate_buf=True` : la VCA du gate y est un tampon idéal de gain 1 entre `PI_IN` et
-`PI_DRV`. Écarts voulus :
+Résultat du contrôle (`check_result.json`, `check_result.txt`) : 680 composants, 586 nœuds, aucune broche isolée, toutes les unités placées.
+Des 178 éléments du modèle SPICE qui correspondent à un composant (`spice/slo.py`, variante `mod`, alimentation réelle, polarisation
+individuelle), 170 sont retrouvés avec les mêmes nœuds et la même valeur à la série normalisée près (8 écarts de 3 à 18 %, listés) et
+8 sont des écarts voulus. Depuis la révision 0.4 le modèle contient l'étage de rattrapage du gate, entre `PI_IN` et `PI_DRV`, avec ses
+composants (R852 à R854, C834) ; la cellule de VCA et son convertisseur courant-tension y restent un gain de 1. Écarts voulus :
 
 - B+1 = 2 × 470 µF en série (235 µF, 200 µF simulés), B+2 = 2 × 220 µF en série (110 µF, 100 µF simulés), avec leurs
   résistances d'équilibrage ;
@@ -44,8 +44,9 @@ individuelle), 165 sont retrouvés avec les mêmes nœuds et la même valeur à 
   0,13 dB de la forme d'une courbe du 20 k, avec jusqu'à −2,4 dB de niveau que le master rattrape
   (`spice/treble_presence_test.py`).
 
-Éléments propres au modèle, sans composant : sources, tampon du gate, résistances et inductances internes des transfos et de la self,
-charge.
+Éléments propres au modèle, sans composant : sources, ampli op du tampon du gate et son écrêtage, résistances, inductances et
+amortissement internes des transfos et de la self, charge. Le retour du chemin B (K801) n'est pas dans le modèle de la tête : il est
+simulé dans `sound/chain.py`.
 
 Le boîtier d'entrée est comparé de la même façon à ses propres modèles (`spice/ts.py`, `spice/hm2.py`, valeurs du schéma Boss,
 compensées pour les multiplexeurs comme dans `spice/steps.py`) : 78 éléments retrouvés, amplis op, transistors et diodes compris,
@@ -67,4 +68,7 @@ incréments de `spice/steps.json`. Les deux résistances de polarisation des gyr
   encore en stock ; sa piste audio reste libre.
 - Liaison du Pi à la carte d'interface : embase 2 × 20 à longues broches sous le HAT CAN, puis nappe de 40 fils.
 - Tone de la TS : la position 0 de l'échelle est la plus brillante (curseur côté entrée inverseuse).
+- Relais K801 (G6K-2, 5 V) : au repos le chemin B rejoint la sommation avant le préampli ; excité, il part vers le retour
+  après le préampli. Sa bobine est sur la vingtième sortie de commande (DRV20).
+- Gain de rattrapage (U807A) : R852 et R853 à 1 %, C834 en film non polarisé ; liaison blindée depuis la sélection des masters.
 - KiCad 7 ne fait pas l'ERC en ligne de commande : lancer l'ERC dans l'éditeur (drapeaux d'alimentation déjà posés).

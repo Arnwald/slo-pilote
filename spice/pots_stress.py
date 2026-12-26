@@ -9,7 +9,12 @@ figure that matters is, for each segment of track between two terminals:
 The original SLO-100 has ordinary 0.25 W pots of 250 k to 1 M that do not care. Here the tone stack is divided by
 10 and sits on a cathode follower that swings tens of volts, so its currents are ten times larger.
 
-python3 pots_stress.py  -> pots_stress.json, pots_stress_result.txt
+python3 pots_stress.py           -> pots_stress.json, pots_stress_result.txt     (about 35 minutes on one core)
+python3 pots_stress.py part CFG  -> pots_stress.CFG.part.json, to run the two configurations side by side ;
+python3 pots_stress.py merge     -> the same two files from the parts
+
+The files pots_stress_rev03.* hold the same computation for revision 0.3 of the schematic, before the tone stack
+was lowered by 17.5 dB (slo.netlist(stack_att=False)): the mid track carried ten times its rating.
 
 1. Full non-linear model: sine at the grid of V1B (node "in", the output of the input box). 0.3 V peak is a hard
    attack with the reference preset (TS at -7 dBu, VCA A at -4 dB); 3 V peak is the most the input box can
@@ -126,12 +131,11 @@ def fmt_pos(idx, grids):
     return ", ".join(f"{n} {g.flat[idx]:.1f}" for n, g in grids)
 
 
-if __name__ == "__main__":
+def compute(cfgs):
     TR, BS, MD = np.meshgrid(POS, POS, POS, indexing="ij")
     rows = []
-    for cfg, level, f in itertools.product(CONFIGS, LEVELS, FREQS):
+    for cfg, level, f in itertools.product(cfgs, LEVELS, FREQS):
         w = amp_run(cfg, level, f)
-        gain = CONFIGS[cfg]["gain_od"]
         row = {"cfg": cfg, "level": level, "f": f, "ts_pk": float(np.max(np.abs(w["ts"]))), "ts_rms": rms(w["ts"]),
                "sec_rms": rms(w["sec"]), "pots": {}}
         # gain pots: dividers with an unloaded wiper (470 k grid stoppers), the whole track carries V / 100 k
@@ -150,31 +154,62 @@ if __name__ == "__main__":
         rows.append(row)
         print(cfg, level, f, "ts", round(row["ts_pk"], 1), "V crête ;",
               {p: (round(d["v"], 1), round(d["load"], 2)) for p, d in row["pots"].items()}, flush=True)
-    json.dump(rows, open(os.path.join(HERE, "pots_stress.json"), "w"), indent=1, ensure_ascii=False)
+    return rows
 
-    order = ["OD Gain", "Normal Gain", "Treble", "Bass", "Mid", "Master OD", "Master Normal", "Presence", "Depth"]
+
+ORDER = ["OD Gain", "Normal Gain", "Treble", "Bass", "Mid", "Master OD", "Master Normal", "Presence", "Depth"]
+STACK = ("Treble", "Bass", "Mid", "Master OD", "Master Normal")
+
+
+def report(rows):
+    json.dump(rows, open(os.path.join(HERE, "pots_stress.json"), "w"), indent=1, ensure_ascii=False)
+    old_path = os.path.join(HERE, "pots_stress_rev03.json")
+    old = json.load(open(old_path)) if os.path.exists(old_path) else []
     lines = ["Pots motorisés ALPS RK168 : tension de piste (limite 50 V AC) et charge de piste (1 = 0,05 W ramené",
              "à la longueur de piste parcourue). Pire cas sur 100 Hz, 1 kHz et 4 kHz et sur toutes les positions du",
-             "treble, du bass et du mid ; presence à 9/10, depth à 3/10.", ""]
+             "treble, du bass et du mid ; presence à 9/10, depth à 3/10. Entre parenthèses : la révision 0.3, avant",
+             "l'abaissement du tone stack.", ""]
     for cfg in CONFIGS:
         for level in LEVELS:
             sub = [r for r in rows if r["cfg"] == cfg and r["level"] == level]
+            osub = [r for r in old if r["cfg"] == cfg and r["level"] == level]
+            if not sub:
+                continue
             lines.append(f"{cfg}, {level:g} V crête sur la grille de V1B : entrée du tone stack "
                          f"{max(r['ts_pk'] for r in sub):.0f} V crête, {max(r['ts_rms'] for r in sub):.0f} V eff.")
-            for pot in order:
+            for pot in ORDER:
                 v = max(r["pots"][pot]["v"] for r in sub)
                 worst = max(sub, key=lambda r: r["pots"][pot]["load"])
                 ld = worst["pots"][pot]["load"]
                 flag = "  <-- hors limite" if v > V_MAX or ld > 1 else ""
                 where = f"   ({worst['pots'][pot]['at']})" if "at" in worst["pots"][pot] and ld > 1 else ""
-                lines.append(f"  {pot:14s} {v:6.1f} V eff.   charge {ld:6.2f}{flag}{where}")
+                was = ""
+                if osub:
+                    was = (f"   ({max(r['pots'][pot]['v'] for r in osub):.1f} V, "
+                           f"{max(r['pots'][pot]['load'] for r in osub):.2f})")
+                lines.append(f"  {pot:14s} {v:6.1f} V eff.   charge {ld:6.2f}{was}{flag}{where}")
             lines.append("")
-    worst = max(max(r["pots"][p]["load"] for p in ("Treble", "Bass", "Mid", "Master OD", "Master Normal")) for r in rows)
-    wp = max(max(r["pots"][p]["load"] for p in ("Treble", "Bass", "Mid", "Master OD", "Master Normal"))
-             for r in rows if r["cfg"] == "preset")
-    for name, x in (("preset", wp), ("poussé", worst)):
-        lines.append(f"Tone stack et masters, {name} : pire charge {x:.1f} ; il faudrait {10 * np.log10(x):.1f} dB de niveau en "
-                     f"moins à l'entrée du tone stack pour revenir à 1.")
+    for name in CONFIGS:
+        sub = [r for r in rows if r["cfg"] == name]
+        if not sub:
+            continue
+        x = max(max(r["pots"][p]["load"] for p in STACK) for r in sub)
+        v = max(max(r["pots"][p]["v"] for p in ORDER) for r in sub)
+        lines.append(f"{name} : pire charge du tone stack et des masters {x:.2f}, pire tension de piste {v:.0f} V eff. "
+                     f"sur les neuf pots.")
     txt = "\n".join(lines)
     print(txt)
     open(os.path.join(HERE, "pots_stress_result.txt"), "w").write(txt + "\n")
+
+
+if __name__ == "__main__":
+    import sys
+    part = lambda c: os.path.join(HERE, f"pots_stress.{c}.part.json")
+    if sys.argv[1:2] == ["part"]:
+        json.dump(compute([sys.argv[2]]), open(part(sys.argv[2]), "w"), ensure_ascii=False)
+    elif sys.argv[1:2] == ["merge"]:
+        report([r for c in CONFIGS for r in json.load(open(part(c)))])
+        for c in CONFIGS:
+            os.remove(part(c))
+    else:
+        report(compute(list(CONFIGS)))
