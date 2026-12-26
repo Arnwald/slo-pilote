@@ -32,3 +32,10 @@ fp-info-cache
 _autosave-*
 ~*.lck
 .~lock.*
+
+# Écoute simulée : signaux intermédiaires et fichiers audio, à régénérer (sound/README.md)
+/sound/*.npy
+/sound/*.wav
+/sound/*.png
+/sound/out/*.npy
+/sound/out/wav/

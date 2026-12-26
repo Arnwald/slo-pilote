@@ -1,0 +1,16 @@
+Point                                                     redresseur réel          source simple
+B+1 (plaques 6L6GC)                                                   495                    501
+B+2 (écrans)                                                          493                    499
+B+3 / B+4 / B+5                                           381 / 363 / 355        386 / 368 / 360
+Cellules buffer / White CF / étage sup.                   399 / 412 / 354        404 / 416 / 358
+V1B plaque / cathode                                            186 / 1.4              188 / 1.4
+V1A plaque / cathode                                            260 / 2.1              263 / 2.1
+V2A plaque / cathode                                            255 / 2.0              258 / 2.0
+V2B (cold clipper) plaque / cathode                             352 / 4.3              357 / 4.3
+V6 buffer grille / cathode                                      182 / 191              184 / 193
+V6 étage sup. plaque / cathode                                  150 / 6.7              151 / 6.8
+V3B plaque / cathode                                            199 / 1.5              201 / 1.5
+V3A cathode                                                           200                    202
+White CF : plaque haute / sortie / cathode basse          387 / 231 / 7.8        389 / 233 / 8.1
+Déphaseur : plaques / cathodes / queue                257 / 249 / 43 / 42    260 / 252 / 44 / 42
+6L6GC : courant de cathode (mV sur 1 ohm)               35 / 35 / 35 / 35      38 / 38 / 38 / 38

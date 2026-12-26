@@ -1,0 +1,14 @@
+TS level -4.1 dB, HM-2 level -16.5 dB, merge B -30 dB -> HM-2 path -42.4 dB relative to the TS path (VCA A -4.1 dB, VCA B -46.5 dB)
+f (Hz)  input   HM-2 max   TS max   HM-2 / TS at the amp input
+   82.4   30 mV    +3.8 dBu   -26.6 dBu    -12.0 dB
+   82.4  100 mV    +4.0 dBu   -16.2 dBu    -22.2 dB
+   82.4  300 mV    +4.0 dBu    -7.5 dBu    -30.9 dB
+  110.0   30 mV    +2.6 dBu   -24.8 dBu    -15.0 dB
+  110.0  100 mV    +3.0 dBu   -14.4 dBu    -25.0 dB
+  110.0  300 mV    +2.8 dBu    -6.6 dBu    -33.0 dB
+  440.0   30 mV    +0.4 dBu   -14.5 dBu    -27.5 dB
+  440.0  100 mV    +1.0 dBu    -7.0 dBu    -34.4 dB
+  440.0  300 mV    +1.3 dBu    -3.0 dBu    -38.2 dB
+ 1000.0   30 mV    +4.5 dBu   -10.9 dBu    -27.0 dB
+ 1000.0  100 mV    +4.3 dBu    -5.4 dBu    -32.8 dB
+ 1000.0  300 mV    +4.0 dBu    -1.7 dBu    -36.8 dB

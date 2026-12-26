@@ -151,5 +151,12 @@
   "V9_K",
   "W1_DQ"
  ],
- "kicad_extra_count": 537
+ "box_ok": 78,
+ "box_tol": [
+  "HM-2 R51 122222 → R536 120k (-2 %)",
+  "HM-2 R44 122222 → R540 120k (-2 %)"
+ ],
+ "box_bad": [],
+ "ladders_ok": 6,
+ "kicad_extra_count": 383
 }

@@ -32,8 +32,11 @@ for variant in ("orig", "mod"):
 for variant in ("orig", "mod"):
     for a in (0.2,):
         t, s = run.tran(variant, 1000.0, a, gain_od=0.7, master=1.0, probes=("sec",))
-        y = s["sec"][-2000:]
-        p = np.mean(y**2) / 4
+        # RMS over the last 8 periods on a uniform grid: the simulator's steps are not uniform, so a mean
+        # over the last N raw samples depends on where the solver happened to refine
+        tu = np.linspace(t[-1] - 8e-3, t[-1], 4096, endpoint=False)
+        y = np.interp(tu, t, s["sec"])
+        p = np.mean((y - y.mean())**2) / 4
         h, thd = run.harmonics(t, s["sec"], 1000.0)
         res[variant + "_od_master_max"] = dict(p_rms_W=round(float(p), 1), v1=round(h[0], 2), thd=round(thd, 3))
         print(variant, "OD master max", res[variant + "_od_master_max"], flush=True)

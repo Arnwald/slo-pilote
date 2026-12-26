@@ -17,3 +17,6 @@ SPICE : 165 éléments retrouvés, 0 en défaut, 8 écarts voulus, 30 propres au
   = Rmdu : Mid : 10 k log + 3,3 k en parallèle au lieu d'un 2,5 k introuvable en motorisé (≤ 1 dB, mid_test.py)
   = Rmdd : idem
   = Rpres : Presence : 100 k lin + 24,9 k en parallèle, mêmes résistances que le 20 k (0 à 19,9 k)
+Boîtier d'entrée : 78 éléments des modèles TS808 et HM-2 retrouvés, 0 en défaut ; 6 échelles sur 6 conformes à spice/steps.json
+  ~ HM-2 R51 122222 → R536 120k (-2 %)
+  ~ HM-2 R44 122222 → R540 120k (-2 %)

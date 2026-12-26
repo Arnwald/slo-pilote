@@ -1,0 +1,14 @@
+Rser = 1Meg, R302 = 390k
+Niveau à l'entrée du tone stack : -17.5 dB sans poussée, -17.8 dB avec.
+Poussée : +4.39 dB aujourd'hui, +4.14 dB proposé.
+Gain de rattrapage entre les masters et le déphaseur : x7.52 (+17.5 dB).
+Réponse au HP, 40 Hz à 10 kHz : écart maximal 0.20 dB.
+  100 Hz, 0.3 V : 42.98 V crête et 12.9 % aujourd'hui, 45.23 V et 15.4 % proposé (+0.44 dB)
+  1000 Hz, 0.3 V : 12.23 V crête et 81.5 % aujourd'hui, 14.02 V et 79.4 % proposé (+1.19 dB)
+  1000 Hz, 0.05 V : 11.97 V crête et 80.8 % aujourd'hui, 13.85 V et 76.1 % proposé (+1.27 dB)
+Charge des pistes (1 = à la limite) et tension de piste, pire cas sur toutes les positions :
+  preset, 1000 Hz : Treble 1.2 -> 0.03 (38 -> 6 V) ; Bass 4.3 -> 0.10 (16 -> 3 V) ; Mid 9.8 -> 0.24 (22 -> 3 V) ; Master OD 0.5 -> 0.01 (37 -> 6 V)
+  preset, 4000 Hz : Treble 3.1 -> 0.07 (54 -> 8 V) ; Bass 4.0 -> 0.09 (15 -> 2 V) ; Mid 10.0 -> 0.23 (22 -> 3 V) ; Master OD 1.0 -> 0.02 (53 -> 8 V)
+  poussé, 100 Hz : Treble 1.8 -> 0.05 (22 -> 4 V) ; Bass 8.5 -> 0.26 (56 -> 10 V) ; Mid 9.6 -> 0.31 (26 -> 5 V) ; Master OD 0.6 -> 0.02 (55 -> 9 V)
+  poussé, 1000 Hz : Treble 2.0 -> 0.08 (48 -> 10 V) ; Bass 6.8 -> 0.29 (20 -> 4 V) ; Mid 15.4 -> 0.65 (28 -> 6 V) ; Master OD 0.4 -> 0.02 (46 -> 10 V)
+  poussé, 4000 Hz : Treble 4.7 -> 0.21 (65 -> 14 V) ; Bass 5.8 -> 0.26 (18 -> 4 V) ; Mid 14.4 -> 0.65 (27 -> 6 V) ; Master OD 0.8 -> 0.04 (64 -> 14 V)

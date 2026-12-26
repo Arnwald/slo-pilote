@@ -145,7 +145,7 @@ def front_render(path):
         ax.add_patch(Circle((sx, kz), 6, fc="#2a2c31", ec="#6b6f78", lw=1, zorder=4))
         ax.plot([sx, sx], [kz, kz + 12], color="#d0d3d9", lw=2.4, zorder=5, solid_capstyle="round")
         ax.text(sx, kz - 18, lab, color="#c9ccd2", fontsize=4.2, ha="center", zorder=5)
-    jx = ox + g.KNOB_X0 + 8 * g.KNOB_PITCH + 36
+    jx = ox + g.INPUT_X
     ax.add_patch(Circle((jx, kz), 8, fc="#2a2c31", ec="#a0a4ab", lw=1.2, zorder=4))
     ax.add_patch(Circle((jx, kz), 3.4, fc="#000", zorder=5))
     ax.text(jx, kz + 23, "INPUT", color="#c9ccd2", fontsize=4.2, ha="center", zorder=5)
@@ -187,7 +187,7 @@ def top_render(path):
         x = g.KNOB_X0 + i * g.KNOB_PITCH
         ax.add_patch(Rectangle((x - 12.5, 2), 25, 43, fc="#e5e7eb", ec="#6b7280", lw=0.6))
     ax.text(g.W / 2, -10, "AVANT : façade (pots motorisés, écran, encodeur, entrée)", ha="center", fontsize=8)
-    ax.text(g.W / 2, g.D + 8, "ARRIÈRE : secteur, HP, MIDI, USB, pédalier, insert", ha="center", fontsize=8)
+    ax.text(g.W / 2, g.D + 8, "ARRIÈRE : secteur, robot, HP, Ethernet, MIDI, USB, pédalier, insert", ha="center", fontsize=8)
     ax.text(-6, g.D / 2, "Puissance / alim", rotation=90, fontsize=7, va="center", ha="right", color="#374151")
     ax.text(g.W + 6, g.D / 2, "Préampli / entrée", rotation=90, fontsize=7, va="center", ha="left", color="#374151")
     fig.savefig(path, dpi=150, facecolor="white")

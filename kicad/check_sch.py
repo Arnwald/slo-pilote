@@ -7,6 +7,10 @@ python3 check_sch.py <project dir>   (needs kicad-cli on the PATH)
 2. SPICE: every element of spice/slo.py (variant "mod", real supply, individual bias) must find its
    counterpart in the exported netlist: same nets (through NETMAP) and same value, within the
    tolerance of the standard series. Pots, LDRs and relay contacts are matched by function.
+3. Input box: every element of the pedal models (spice/ts.py, spice/hm2.py, with the values compensated
+   for the multiplexers as in spice/steps.py) must be on the sheet "Boîtier d'entrée", and each resistor
+   ladder of the sheet "Commandes de l'entrée" must sit between the nodes of the pot it replaces, with
+   the increments of spice/steps.json.
 """
 import json
 import os
@@ -41,6 +45,22 @@ for side, tubes in (("a", ("V7", "V8")), ("b", ("V9", "V10"))):
     for n, t in enumerate(tubes, start=1):
         NETMAP.update({f"gl{side}{n}": f"{t}_GL", f"g{side}{n}": f"{t}_G1", f"s{side}{n}": f"{t}_G2",
                        f"ks{side}{n}": f"{t}_K", f"bias{side}{n}": f"BIAS_{t}"})
+
+TS_MAP = {"b0": "BUF_OUT", "x1": "TS_X1", "vb": "TS_VB", "nf": "TS_NF", "o1": "TS_O1", "nd": "TS_ND", "ng": "TS_NG",
+          "ta": "TS_TA", "tw": "TS_TW", "tc": "TS_TC", "tn": "TS_TN", "o2": "TS_O2", "vo": "TS_OUT"}
+HM_MAP = {"0": "GND", "in": "BUF_OUT", "vcc": "+9V_HM", "vb": "HM_VB", "s": "HM_S", "n6": "HM_N6", "b6": "HM_B6",
+          "c6": "HM_C6", "e6": "HM_E6", "n49": "HM_N49", "p7": "HM_P7", "p10": "HM_P10", "n11": "HM_N11", "b7": "HM_B7",
+          "c7": "HM_C7", "e7": "HM_E7", "n1m": "HM_NM", "o1b": "HM_O1B", "n45": "HM_D45", "n22": "HM_N22",
+          "n12": "HM_N12", "n23": "HM_N23", "n30": "HM_N30", "n16": "HM_N16", "n1a": "HM_N1A", "o1a": "HM_O1A",
+          "p14": "HM_P14", "p13": "HM_P13", "o3a": "HM_O3A", "wl": "HM_WL", "wh": "HM_WH",
+          "x1": "HM_X1", "g1": "HM_G1", "o3b": "HM_O1", "x2": "HM_X2", "g2": "HM_G2", "o2a": "HM_O2",
+          "x3": "HM_X3", "g3": "HM_G3", "o2b": "HM_O3", "n34": "HM_N34", "lv3": "HM_LV", "out": "HM_LV"}
+# elements of the pedal models with no part of their own: sources, ideal buffer, pots (ladders or fixed at maximum), load
+PEDAL_SKIP = re.compile(r"^(V|E|Rdrv$|Rtp\d$|Rlv\d$|Rload$|RD\d\d$|RL\d\d$|RH\d\d$|RV32$)")
+# ladder of spice/steps.json -> (first node, last node or None for a rheostat, node of the multiplexer output)
+LADDERS = {"ts_drive": ("TS_ND", None, "TS_NF"), "ts_tone": ("TS_TN", "TS_TA", "TS_TW"), "hm_dist": ("HM_P7", "HM_P10", "GND"),
+           "hm_low": ("HM_P14", "HM_P13", "HM_WL"), "hm_high": ("HM_P14", "HM_P13", "HM_WH"),
+           "release": ("GATE_CAP", None, "REL_X")}
 
 LDRS = {"cr1", "cr2", "br", "ldrx", "dir", "ext", "ldr1", "cl1", "cl2", "ldr2", "push", "ldr3", "ldr4", "mute"}
 RELAYS = {"bp1", "bp2", "cc20", "cc22"}
@@ -273,6 +293,72 @@ def main(proj):
             report["spice_ok"] += 1
         else:
             report["spice_bad"].append(f"{name} {v} → {best} {comps[best]['value']} ({err * 100:+.0f} %)")
+    # ---- 3. input box against the pedal models and the ladders ------------------------------------
+    import hm2
+    import steps
+    import ts
+    report.update(box_ok=0, box_tol=[], box_bad=[], ladders_ok=0)
+
+    def pedal(net, nmap, label):
+        for p in spice_elements(net):
+            name = p[0]
+            if PEDAL_SKIP.match(name) or name in ("Rin", "Bgm", "R1", "C1", "Bhi", "Blo", "Eo", "Ro"):
+                continue
+            k = lambda n: nmap.get(n, "?" + n)
+            if name[0] == "X":
+                want = [k(n) for n in p[1:4]]
+                hit = [r for r, c in comps.items() if c["lib"] == "NJM4558" and any(
+                    [c["pins"].get(x) for x in tri] == want for tri in (("3", "2", "1"), ("5", "6", "7")))]
+            elif name[0] == "Q":
+                want = [k(n) for n in p[1:4]]
+                lib = "Q_NPN" if "2SC" in p[4] else "Q_PNP"
+                hit = [r for r, c in comps.items() if c["lib"] == lib and [c["pins"].get(x) for x in "123"] == want]
+            elif name[0] == "D":
+                want = [k(p[1]), k(p[2])]
+                hit = [r for r, c in comps.items() if c["lib"] == "D" and [c["pins"].get("1"), c["pins"].get("2")] == want]
+            else:
+                a, b = k(p[1]), k(p[2])
+                hit = [r for r, c in comps.items() if re.match(r"^[RC]5\d\d$", r) and r[0] == name[0] and two_term(r, a, b)]
+                if hit:
+                    sv = val(p[3])
+                    best = min(hit, key=lambda r: abs(val(comps[r]["value"]) - sv) / sv)
+                    err = (val(comps[best]["value"]) - sv) / sv
+                    used.add(best)
+                    if abs(err) > 0.08:
+                        report["box_bad"].append(f"{label} {name} {p[3]} → {best} {comps[best]['value']} ({err * 100:+.0f} %)")
+                        continue
+                    if abs(err) > 0.01:
+                        report["box_tol"].append(f"{label} {name} {p[3]} → {best} {comps[best]['value']} ({err * 100:+.0f} %)")
+            if hit:
+                report["box_ok"] += 1
+                used.update(hit[:1])
+            else:
+                report["box_bad"].append(f"{label} {' '.join(p[:4])} : introuvable sur la feuille Boîtier d'entrée")
+
+    pedal(ts.netlist(version="ts808", r8=steps.R8), TS_MAP, "TS")
+    pedal(hm2.netlist(rgyr=270.0, r49=steps.R49, kb=330.0 / 270.0), HM_MAP, "HM-2")
+    table = json.load(open(os.path.join(HERE, "..", "spice", "steps.json")))
+    for key, (first, last, wiper) in LADDERS.items():
+        inc = table[key]["inc"]
+        mux = next((r for r, c in comps.items() if c["lib"] in ("ADG406", "ADG408")
+                    and c["pins"].get("28" if c["lib"] == "ADG406" else "8") == wiper
+                    and first in c["pins"].values() and (last is None or last in c["pins"].values())), None)
+        if mux is None:
+            report["box_bad"].append(f"échelle {key} : multiplexeur introuvable entre {first} et {wiper}")
+            continue
+        spins = ([str(19 + i) if i < 8 else str(11 - (i - 8)) for i in range(16)] if comps[mux]["lib"] == "ADG406"
+                 else ["4", "5", "6", "7", "12", "11", "10", "9"])
+        taps = [comps[mux]["pins"][x] for x in spins][:len(inc) + 1]
+        ok = taps[0] == first and (last is None or taps[-1] == last) and len(set(taps)) == len(taps)
+        for i, v in enumerate(inc):
+            r = [x for x, c in comps.items() if re.match(r"^R9\d\d$", x) and two_term(x, taps[i], taps[i + 1])]
+            if len(r) != 1 or abs(val(comps[r[0]]["value"]) - v) / v > 0.005:
+                ok = False
+                report["box_bad"].append(f"échelle {key}, pas {i} : {v:g} Ω attendu entre {taps[i]} et {taps[i + 1]}, "
+                                         f"trouvé {[comps[x]['value'] for x in r]}")
+            else:
+                used.add(r[0])
+        report["ladders_ok"] += ok
     # schematic parts with no counterpart in the model (input box, control, bias, heaters, ...)
     matched_refs = set()
     for r in used:
@@ -294,5 +380,11 @@ if __name__ == "__main__":
     for s in rep["known"]:
         print("  =", s)
     for s in rep["spice_bad"]:
+        print("  ✗", s)
+    print(f"Boîtier d'entrée : {rep['box_ok']} éléments des modèles TS808 et HM-2 retrouvés, {len(rep['box_bad'])} en défaut ; "
+          f"{rep['ladders_ok']} échelles sur 6 conformes à spice/steps.json")
+    for s in rep["box_tol"]:
+        print("  ~", s)
+    for s in rep["box_bad"]:
         print("  ✗", s)
     json.dump(rep, open(os.path.join(HERE, "check_result.json"), "w"), indent=1, ensure_ascii=False)

@@ -18,12 +18,12 @@
   "b4": 357.16,
   "b5": 349.25
  },
- "p_total_W": 143.4,
+ "p_total_W": 143.3,
  "p_harm_W": 143.3,
  "fund_Vpk": 33.86,
  "p_fund_W": 143.3,
  "thd_out": 0.016,
- "ripple100_out_Vpk": 0.001,
+ "ripple100_out_Vpk": 0.0,
  "b1_min": 483.7,
- "cpu_s": 6.5
+ "cpu_s": 13.0
 }

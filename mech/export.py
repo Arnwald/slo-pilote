@@ -240,7 +240,7 @@ def sheet_overview(pdf, render_png):
         "Châssis : acier DC01 1,5 mm, plateau à 4 parois d'une pièce, rayon intérieur 1,5 mm, K = 0,42 (à recaler sur l'outillage du plieur).",
         "Capot : aluminium 5754 2 mm, en U avec retours, fond rapporté ; thermolaquage noir mat texturé. Grilles avant et arrière : tôle perforée achetée, noire.",
         f"Encombrement : {g.SH_W:g} × {g.SH_H:g} × {g.SH_D:g} mm (l × h × p) hors poignée et boutons ; masse estimée ~20 kg.",
-        "Trous en orange : dépendent d'une pièce à recevoir (transfos, embase IEC, écran). Commander ces pièces et relever leurs cotes avant la découpe.",
+        "Trous en orange : dépendent d'une pièce à recevoir (transfos, embase IEC, écran, embase M12 du robot). Commander ces pièces et relever leurs cotes avant la découpe.",
     ]
     for i, t in enumerate(notes):
         ax.text(18, 50 - i * 6, "• " + t, fontsize=6.6, color=INK)

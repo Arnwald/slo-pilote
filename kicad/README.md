@@ -29,10 +29,11 @@ python3 check_sch.py slo-pilote   # contrôle de structure + comparaison au mod�
 python3 bom_sch.py                # nomenclature exacte par valeur -> nomenclature_kicad.csv
 ```
 
-Résultat du contrôle (`check_result.json`, `check_result.txt`) : 668 composants, 574 nœuds, aucune broche isolée, toutes les unités placées ;
-les 168 éléments du modèle SPICE (`spice/slo.py`, variante `mod`, alimentation réelle, polarisation individuelle) sont
-retrouvés avec les mêmes nœuds et la même valeur à la série normalisée près (8 écarts de 3 à 18 %, listés). Le modèle est appelé avec
-`gate_buf=True` : la VCA du gate y est un tampon idéal de gain 1 entre `PI_IN` et `PI_DRV`. Écarts voulus :
+Résultat du contrôle (`check_result.json`, `check_result.txt`) : 668 composants, 574 nœuds, aucune broche isolée, toutes les unités placées.
+Des 173 éléments du modèle SPICE qui correspondent à un composant (`spice/slo.py`, variante `mod`, alimentation réelle, polarisation
+individuelle), 165 sont retrouvés avec les mêmes nœuds et la même valeur à la série normalisée près (8 écarts de 3 à 18 %, listés) et
+8 sont des écarts voulus. Le modèle est appelé avec `gate_buf=True` : la VCA du gate y est un tampon idéal de gain 1 entre `PI_IN` et
+`PI_DRV`. Écarts voulus :
 
 - B+1 = 2 × 470 µF en série (235 µF, 200 µF simulés), B+2 = 2 × 220 µF en série (110 µF, 100 µF simulés), avec leurs
   résistances d'équilibrage ;
@@ -44,8 +45,12 @@ retrouvés avec les mêmes nœuds et la même valeur à la série normalisée pr
   (`spice/treble_presence_test.py`).
 
 Éléments propres au modèle, sans composant : sources, tampon du gate, résistances et inductances internes des transfos et de la self,
-charge. Le boîtier d'entrée n'entre pas dans cette comparaison : la TS et la HM-2 ont leurs propres modèles (`spice/ts.py`,
-`spice/hm2.py`, valeurs du schéma Boss).
+charge.
+
+Le boîtier d'entrée est comparé de la même façon à ses propres modèles (`spice/ts.py`, `spice/hm2.py`, valeurs du schéma Boss,
+compensées pour les multiplexeurs comme dans `spice/steps.py`) : 78 éléments retrouvés, amplis op, transistors et diodes compris,
+et les six échelles de la feuille « Commandes de l'entrée » sont entre les nœuds du potentiomètre qu'elles remplacent, avec les
+incréments de `spice/steps.json`. Les deux résistances de polarisation des gyrateurs en 120 k s'écartent de 2 % du calcul (122 k).
 
 ## Points à vérifier au montage
 
@@ -58,4 +63,8 @@ charge. Le boîtier d'entrée n'entre pas dans cette comparaison : la TS et la H
 - Prise de polarisation du TT-SLO100 : 60 V sur l'enroulement HT ; le réseau donne −43 à −66 V.
 - Potentiomètres ALPS : broche 1 = extrémité anti-horaire, la résistance 1-curseur croît dans le sens horaire.
   Bass et depth sont montés entre 1 et le curseur, presence entre 3 et le curseur (le presence augmente en tournant).
+  La piste capteur a la loi de la piste audio : le logiciel étalonne chaque pot. Le Blend est un 10 k log, seule valeur
+  encore en stock ; sa piste audio reste libre.
+- Liaison du Pi à la carte d'interface : embase 2 × 20 à longues broches sous le HAT CAN, puis nappe de 40 fils.
+- Tone de la TS : la position 0 de l'échelle est la plus brillante (curseur côté entrée inverseuse).
 - KiCad 7 ne fait pas l'ERC en ligne de commande : lancer l'ERC dans l'éditeur (drapeaux d'alimentation déjà posés).

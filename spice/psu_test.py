@@ -47,6 +47,14 @@ def hum_lines(t, y, t0):
     return out
 
 
+def tmean(t, y, sel):
+    """Time-weighted mean of y over the samples selected by sel. The simulator's samples cluster around diode
+    conduction, where the supply nodes are at their ripple peak: a plain mean of the samples reads B+1 about
+    2 V too high at idle."""
+    tt, yy = t[sel], y[sel]
+    return float(np.sum((yy[1:] + yy[:-1]) * np.diff(tt)) / 2 / (tt[-1] - tt[0]))
+
+
 def run(case):
     p = dict(CASES[case])
     variant = p.pop("variant")
@@ -61,7 +69,7 @@ def run(case):
         t, s, dt = sim.tran(variant, 4.0, 20e-6, probes, tstart=2.0, maxstep=50e-6, psu=psu, **kw)
         t0 = 3.5
         sel = t >= t0
-        res["dc"] = {n: round(float(s[n][sel].mean()), 2) for n in probes if n != "sec"}
+        res["dc"] = {n: round(tmean(t, s[n], sel), 2) for n in probes if n != "sec"}
         res["drift_V_per_s"] = {n: round(float(np.polyfit(t[sel], s[n][sel], 1)[0]), 3) for n in probes if n != "sec"}
         res["ripple_100Hz_mVpk"] = {n: round(1e3 * hum_lines(t, s[n], t0)[100], 3) for n in probes if n != "sec"}
         h = hum_lines(t, s["sec"], t0)
@@ -76,10 +84,13 @@ def run(case):
             raise RuntimeError(f"simulation stopped at {t[-1]:.4f} s")
         idle = t < td
         full = t >= tend - 0.1
-        res["idle"] = {n: round(float(s[n][idle].mean()), 2) for n in probes if n != "sec"}
-        res["loaded"] = {n: round(float(s[n][full].mean()), 2) for n in probes if n != "sec"}
+        res["idle"] = {n: round(tmean(t, s[n], idle), 2) for n in probes if n != "sec"}
+        res["loaded"] = {n: round(tmean(t, s[n], full), 2) for n in probes if n != "sec"}
         y = s["sec"][full]
-        res["p_total_W"] = round(float(np.mean((y - y.mean()) ** 2) / 4.0), 1)
+        # rms on a uniform grid over the last 40 periods: the raw samples cluster where the waveform bends
+        tu = np.linspace(tend - 0.1, tend, 40 * 256, endpoint=False)
+        yu = np.interp(tu, t, s["sec"])
+        res["p_total_W"] = round(float(np.mean((yu - yu.mean()) ** 2) / 4.0), 1)
         h = sim.spectrum(t, s["sec"], f, 32, nh=15, pts=32 * 64)
         res["p_harm_W"] = round(float(sum(a * a for a in h) / 2 / 4.0), 1)
         res["fund_Vpk"] = round(h[0], 2)

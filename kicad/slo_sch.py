@@ -8,7 +8,7 @@ import sys
 import kgen
 from kgen import Part, Project, Sheet, ic_symbol, opamp_units, Sym, Unit, Pin, rect, poly, text, circle
 
-P = Project("slo-pilote", "Tête 100 W pilotable, famille SLO-100", rev="0.2", date="2026-11-08",
+P = Project("slo-pilote", "Tête 100 W pilotable, famille SLO-100", rev="0.3", date="2026-12-26",
             company="Projet open source (CERN-OHL-S)",
             comments=["Schéma de référence : SLO-100 annoté par Rob Robinette (v1.6f), redessiné et modifié",
                       "Haute tension mortelle : voir la procédure de mise en route du dossier",
@@ -199,15 +199,17 @@ for i, (r, s_, v, a, b) in enumerate(row):
 S1.note("B+1 : 2 × 470 µF 350 V en série (235 µF) ; B+2 : 2 × 220 µF 350 V en série.", x0, y0 + 75, 1.5)
 
 S1.frame(10, 130, 420, 230, "Chaîne de filtrage et cellules dédiées (condensateurs ≥ 550 V : à vide les nœuds montent vers 535 V)")
-cells = [("R105", "13k 3 W", "B+2", "B+3", "C105", "47µ 550 V"), ("R106", "15k 1 W", "B+3", "B+4", "C106", "10µ 550 V"),
-         ("R107", "15k 1 W", "B+3", "B+5", "C107", "10µ 550 V"), ("R108", "22k 1 W", "B+2", "B+BUF", "C108", "47µ 550 V"),
-         ("R109", "10k 2 W", "B+2", "B+WCF", "C109", "47µ 550 V"), ("R110", "68k 1 W", "B+2", "B+EXT", "C110", "10µ 550 V")]
+cells = [("R105", "13k 3 W", "B+2", "B+3", "C105", "47µ 550 V"), ("R106", "15k 1 W", "B+3", "B+4", "C106", "10µ 630 V film"),
+         ("R107", "15k 1 W", "B+3", "B+5", "C107", "10µ 630 V film"), ("R108", "22k 1 W", "B+2", "B+BUF", "C108", "47µ 550 V"),
+         ("R109", "10k 2 W", "B+2", "B+WCF", "C109", "47µ 550 V"), ("R110", "68k 1 W", "B+2", "B+EXT", "C110", "10µ 630 V film")]
 for i, (r, rv, a, b, c, cv) in enumerate(cells):
     x = 30 + i * 62
     S1.add(Part(r, "R", rv, (x, 175), rotation=90, nets={1: a, 2: b}))
-    two(S1, c, "CP", cv, x + 22, 195, b, "GND")
-S1.note("Tensions au repos (simulation) : B+1 501, B+2 499, B+3 386, B+4 368, B+5 360, B+BUF 404, B+WCF 416, B+EXT 358 V",
-        20, 222, 1.6)
+    two(S1, c, "C" if "film" in cv else "CP", cv, x + 22, 195, b, "GND")
+S1.note("Tensions au repos (spice/commissioning.py, redresseur réel) : B+1 495, B+2 493, B+3 381, B+4 363, B+5 355, "
+        "B+BUF 399, B+WCF 412, B+EXT 354 V", 20, 222, 1.6)
+S1.note("10 µF : film 630 V (pas d'électrolytique 10 µF ≥ 550 V au catalogue). À +10 % de secteur et lampes froides, "
+        "ces nœuds approchent 590 V : laisser chauffer avant de fermer le standby.", 20, 228, 1.6)
 
 S1.frame(10, 240, 200, 400, "Polarisation individuelle (prise 60 V ; réglage de −43 à −66 V)")
 two(S1, "D105", "D", "1N4007", 30, 262, "BIAS_RAW", "BIAS_AC")
@@ -778,7 +780,7 @@ POTS = [("RV201", "OD Gain"), ("RV202", "Normal Gain"), ("RV301", "Treble"), ("R
 VALS = {"RV201": "100k lin (OD Gain)", "RV202": "100k lin (Normal Gain)", "RV301": "100k lin (Treble)",
         "RV302": "100k log (Bass)", "RV303": "10k log (Mid)", "RV304": "100k log (Master OD)",
         "RV305": "100k log (Master Normal)", "RV306": "100k lin (Presence)", "RV307": "100k lin (Depth)",
-        "RV802": "10k lin (Blend)"}
+        "RV802": "10k log (Blend)"}
 X, Y = 15, 15
 S7.frame(X, Y, X + 600, Y + 120, "Moteurs des pots : 5 × Pololu Motoron M2T256 (I²C, PWM 20 kHz), sur une barrette près de la façade")
 for d in range(5):
@@ -804,6 +806,8 @@ for m, (ref, name) in enumerate(POTS, start=1):
     S7.note(name, x, Y + 112, 1.3)
 S7.add(Part("RV802", "ALPS_2G", VALS["RV802"], (X + 625, Y + 30), unit=1, nets={1: None, 2: None, 3: None}))
 S7.note("RV802 : piste audio libre", X + 600, Y + 45, 1.2)
+S7.note("Les pistes capteur ont la loi de la piste audio (lin ou log) : le logiciel étalonne chaque pot sur ses butées et garde "
+        "les positions des presets en lectures du MCP3208.", X + 5, Y + 117.5, 1.3)
 
 X, Y = 15, 275
 S7.frame(X, Y, X + 600, Y + 230, "LED des LDR et bobines des relais : 2 × MCP23017 et 3 × ULN2803 ; GATE_OFF")
@@ -1069,9 +1073,10 @@ S9.note("Brochage des ADG406 / ADG408 : celui des DG406 / DG408 (à vérifier)."
 
 P.root_texts += [
     ("Tête 100 W pilotable — famille SLO-100", 20, 25, 3.0, True),
-    ("Révision 0.2 du 8 novembre 2026 (Raspberry Pi 4, entrée TS808 ∥ HM-2 par VCA, gate analogique), générée par slo_sch.py et vérifiée contre la simulation (check_sch.py).", 20, 33, 1.6, False),
-    ("Les feuilles sont reliées par des étiquettes globales : B+1 à B+5, B+BUF, B+WCF, B+EXT, HEAT_*, BIAS_*, signaux de pilotage.", 20, 39, 1.6, False),
-    ("Chaque broche porte le nom de son nœud ; les noms suivent la simulation SPICE (voir NETMAP dans check_sch.py).", 20, 45, 1.6, False),
+    ("Révision 0.3 du 26 décembre 2026 (réglages de l'entrée par échelles et multiplexeurs, treble et presence sur 100 k lin, repères recoupés avec la commande et le châssis),", 20, 33, 1.6, False),
+    ("générée par slo_sch.py et vérifiée contre la simulation (check_sch.py). Révision 0.2 du 8 novembre 2026 : Raspberry Pi 4, entrée TS808 ∥ HM-2 par VCA, gate analogique.", 20, 39, 1.6, False),
+    ("Les feuilles sont reliées par des étiquettes globales : B+1 à B+5, B+BUF, B+WCF, B+EXT, HEAT_*, BIAS_*, signaux de pilotage.", 20, 45, 1.6, False),
+    ("Chaque broche porte le nom de son nœud ; les noms suivent la simulation SPICE (voir NETMAP dans check_sch.py).", 20, 51, 1.6, False),
     ("Haute tension mortelle (jusqu'à 535 V à vide). Ne pas intervenir sous tension ; décharger les condensateurs.", 20, 262, 2.0, True),
 ]
 

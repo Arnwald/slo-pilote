@@ -54,7 +54,7 @@ SCREW_D = 3.5
 
 PREAMP_Y = 70.0
 PREAMP = [  # (label, x) right to left from the input
-    ("V1 12AX7", 550.0), ("V6 12AT7", 495.0), ("V2 12AX7", 440.0),
+    ("V1 12AX7", 550.0), ("V6 12AU7", 495.0), ("V2 12AX7", 440.0),
     ("V3 12AX7", 385.0), ("V4 12AU7", 330.0), ("V5 12AX7", 275.0),
 ]
 POWER_Y = 112.0
@@ -101,9 +101,11 @@ def top_plate():
 
 
 FRONT_Z = 48.0
+# ten motorised pots: the nine of the amplifier and the Blend of the input box, next to the input jack
 KNOBS = ["Depth", "Presence", "Master OD", "Master Normal", "Treble", "Mid", "Bass",
-         "Gain OD", "Gain Normal"]
-KNOB_X0, KNOB_PITCH = 212.0, 42.0
+         "Gain OD", "Gain Normal", "Blend"]
+KNOB_X0, KNOB_PITCH = 212.0, 37.0
+INPUT_X = 584.0
 
 
 def front_wall():
@@ -117,7 +119,7 @@ def front_wall():
     p.round(172.0, FRONT_Z, 7.2, "Encodeur presets (M7)")
     for i, lab in enumerate(KNOBS):
         p.round(KNOB_X0 + i * KNOB_PITCH, FRONT_Z, 9.5, lab + " (ALPS RK168, M9)")
-    p.round(KNOB_X0 + 8 * KNOB_PITCH + 36.0, FRONT_Z, 9.5, "Entrée guitare (jack 6,35)")
+    p.round(INPUT_X, FRONT_Z, 9.5, "Entrée guitare (jack 6,35)")
     return p
 
 
@@ -129,6 +131,7 @@ def rear_wall():
     p.round(45.0 - 20.0, 45.0, 3.2, verify=True)
     p.round(45.0 + 20.0, 45.0, 3.2, verify=True)
     p.round(100.0, 45.0, 12.5, "Fusible HT (porte-fusible M12)")
+    p.round(205.0, 45.0, 16.2, "Robot : embase M12 code A 5 points (CAN + 24 V)", verify=True)
     p.round(250.0, 45.0, 9.5, "HP 1")
     p.round(282.0, 45.0, 9.5, "HP 2")
     p.round(318.0, 45.0, 9.5, "Sélecteur 4 / 8 / 16 Ω")
@@ -136,6 +139,9 @@ def rear_wall():
         p.round(x, 45.0, 24.0, lab + " (embase D Neutrik)")
         p.round(x - 9.5, 45.0 + 12.0, 3.2)
         p.round(x + 9.5, 45.0 - 12.0, 3.2)
+    p.round(349.0, 45.0, 24.0, "Ethernet (Neutrik NE8FDP, format D)")
+    p.round(349.0 - 9.5, 45.0 + 12.0, 3.2)
+    p.round(349.0 + 9.5, 45.0 - 12.0, 3.2)
     p.round(460.0, 45.0, 24.0, "USB (Neutrik NAUSB-W, format D)")
     p.round(460.0 - 9.5, 45.0 + 12.0, 3.2)
     p.round(460.0 + 9.5, 45.0 - 12.0, 3.2)
@@ -210,6 +216,12 @@ def clearance_checks():
     for a, b in zip(xs, xs[1:]):
         if b - a < 30:
             issues.append(f"façade : éléments à {b - a:.0f} mm ({a:.0f}/{b:.0f})")
+    # rear: connectors side by side (D-size flange 26 mm, jack nuts 14 mm, M12 nut 22 mm)
+    rw = sorted((h.x, h.d) for h in rear_wall().holes if h.d >= 9)
+    for (xa, da), (xb, db) in zip(rw, rw[1:]):
+        wa, wb = (26.0 if da >= 20 else da + 6.0), (26.0 if db >= 20 else db + 6.0)
+        if xb - xa < (wa + wb) / 2 + 3.0:
+            issues.append(f"arrière : embases trop proches ({xa:.0f}/{xb:.0f})")
     # interior height: tallest part (PT 123 mm) under the shell top
     inner_h = SH_H - 2 * T_SH - H - 6.0   # 6 mm feet clearance inside? chassis sits on bottom
     if inner_h - 123.0 < 25.0:

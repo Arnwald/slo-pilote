@@ -129,8 +129,10 @@ FILM_HV = {"0.1µ 630 V": "ECQ-E6104KF", "0.47µ 400 V": "ECQ-E4474KF", "0.47µ 
 MICA = {"47p": "CD15ED470JO3F", "120p": "CD15FD121JO3F", "1n": "CD15FD102JO3F"}
 ELEC_LV = {"1000µ 35 V": "EEU-FR1V102", "10µ 10 V": "EEU-FR1H100", "10µ 16 V": "EEU-FR1H100", "10µ 25 V": "EEU-FR1H100",
            "1µ 50 V": "UVR1H010MDD", "2.2µ 35 V": "UVR1H2R2MDD", "220µ 10 V": "EEU-FR1A221", "22µ 25 V": "EEU-FR1H220",
-           "470µ 10 V": "EEU-FR1A471", "470µ 35 V": "EEU-FR1V471", "47µ 16 V": "EEU-FR1H470", "0.1µ 35 V": "UVR1HR10MDD",
-           "220µ 25 V": "EEU-FR1E221"}
+           "470µ 10 V": "EEU-FR1A471", "470µ 35 V": "EEU-FR1V471", "47µ 16 V": "EEU-FR1H470", "220µ 25 V": "EEU-FR1E221"}
+# gyrator capacitors of the HM-2 (electrolytics on the Boss board): they see no DC and set the Color Mix
+# frequencies, so film parts are a better choice where the value exists
+GYR_FILM = {"0.1µ 35 V": "ECQ-E1104KF", "0.15µ 35 V": "ECQ-E1154KF"}
 IC = {"6N138": "6N138-000E", "74HC595N": "SN74HC595N", "78L09": "L78L09ACZ", "LM7815": "L7815CV", "LM7915": "L7915CV",
       "ADG406BNZ": "ADG406BNZ", "ADG408BNZ": "ADG408BNZ", "DS18B20": "DS18B20+", "LM393": "LM393P",
       "MCP23017-E/SP": "MCP23017-E/SP", "MCP3208-CI/P": "MCP3208-CI/P", "MCP4822-E/P": "MCP4822-E/P",
@@ -150,9 +152,9 @@ POTS = {  # value -> supplier, reference, link, note
     "10k log (Mid)": (CONRAD, "ALPS RK16812MG 10KDX2 (Conrad 442056)",
                       "https://www.conrad.ch/de/p/alps-rk16812mg-10kdx2-motor-potentiometer-staubdicht-stereo-0-05-w-10-k-1-st-442056.html",
                       "16,60 CHF, 42 en stock relevés ; avec 3,3 k en parallèle (voir schéma)"),
-    "10k lin (Blend)": (CONRAD, "ALPS RK16812MG 10KDX2 (Conrad 442056)",
+    "10k log (Blend)": (CONRAD, "ALPS RK16812MG 10KDX2 (Conrad 442056)",
                         "https://www.conrad.ch/de/p/alps-rk16812mg-10kdx2-motor-potentiometer-staubdicht-stereo-0-05-w-10-k-1-st-442056.html",
-                        "Le Blend ne porte pas d'audio : la loi n'importe pas, le 10 k log disponible convient "
+                        "Le Blend ne porte pas d'audio, seule sa piste capteur sert : le logiciel l'étalonne "
                         "(le 10 k lin RK16812MG09T est épuisé)"),
     "100k log": (AUDIO, "ALPS RK16812MG 100KDX2 (D-log)",
                  "https://www.audiophonics.fr/en/potentiometres-potentiometre-alps/alps-rk16812mg-2-way-motorized-potentiometer-d-log-100k-p-5028.html",
@@ -196,6 +198,10 @@ def map_part(p):
         if v in FILM_HV:
             out.update(mpn=FILM_HV[v], note="polyester radial (référence proposée) ; Tube-Town a des axiales pour turrets",
                        order=spare(p["qty"]))
+        elif v == "10µ 630 V film":
+            out.update(mpn="", link=mouser("10uF 630VDC film"), exact=False,
+                       note="Aucun électrolytique 10 µF ≥ 550 V trouvé : film polypropylène 10 µF 630 V radial (MKP), ou "
+                            "TAD 20 µF 550 V (V-20550AL) si l'on accepte de doubler la capacité de ces cellules")
         else:
             cap = v.split()[0]
             alt = " ; à défaut 22 nF" if cap == "20n" else ""
@@ -211,10 +217,6 @@ def map_part(p):
         if v == "47µ 550 V":
             out.update(supplier=TAD, mpn="MECAP47-550", link="https://www.tubeampdoctor.com/en/electrolytic-capacitor-for-marshall-47uf-at-550v-pcb-mount",
                        note="TAD Blue Cap 47 µF 550 V (pointe 600 V), radial à picots, 12,60 €")
-        elif v == "10µ 550 V":
-            out.update(mpn="", link=mouser("10uF 630VDC film"), exact=False,
-                       note="Aucun électrolytique 10 µF ≥ 550 V trouvé : film 10 µF 630 V (MKP radial), ou TAD 20 µF 550 V "
-                            "(V-20550AL) si l'on accepte de doubler la capacité de ces cellules")
         elif v in TT_LINK:
             out.update(supplier=TT, link=TT_LINK[v], note="F&T axial" if "350" in v else "")
         elif v in ELEC_LV:
@@ -223,7 +225,11 @@ def map_part(p):
             out.update(supplier=TT, link=tt(v.replace("µ", " µF").replace(" V", "V")), exact=False,
                        note="électrolytique haute tension")
     elif cat.startswith("Électrolytique basse tension"):
-        if v in ELEC_LV:
+        if v in GYR_FILM:
+            out.update(mpn=GYR_FILM[v], order=spare(p["qty"]),
+                       note="gyrateur du Color Mix : film polyester 100 V, non polarisé, à la place de l'électrolytique "
+                            "d'origine (référence proposée)")
+        elif v in ELEC_LV:
             out.update(mpn=ELEC_LV[v], note="électrolytique 105 °C, tension égale ou supérieure (référence proposée)",
                        order=spare(p["qty"]))
         else:
@@ -357,6 +363,12 @@ EXTRA = [  # section, designation, qty, supplier, reference, link, note
      digitec("Lochrasterplatine 160x100"), "160 × 100 mm, pastilles isolées"),
     ("Montage", "Nappe 26 fils et 2 connecteurs IDC femelles 26 points", 1, MOUSER, "", mouser("IDC socket 26 pin ribbon"),
      "entre la carte d'interface et le boîtier d'entrée"),
+    ("Montage", "Embase 2 × 20 à longues broches (stacking header) : le HAT CAN s'enfiche dessus, les broches dépassent", 1,
+     MOUSER, "", mouser("stacking header 2x20 extra tall Raspberry Pi"), "par exemple Adafruit 2223 ; sans elle, le HAT masque le port GPIO"),
+    ("Montage", "Nappe 40 fils, 2 connecteurs IDC femelles 2 × 20 et embase 2 × 20 pour la carte d'interface", 1, MOUSER, "",
+     mouser("IDC socket 40 pin ribbon"), "du port GPIO du Pi (au-dessus du HAT) à la carte d'interface"),
+    ("Montage", "Barrettes sécables mâles et femelles 2,54 mm, borniers à vis 2 et 3 points", 1, MOUSER, "",
+     mouser("pin header 2.54mm 40 position breakaway"), "lot : départs des pots (moteur et piste capteur), Motoron, alimentations"),
     ("Montage", "Boîtier de blindage acier (Pi et carte d'interface)", 1, MOUSER, "", mouser("Hammond 1590 steel enclosure"),
      "ou tôle pliée avec le châssis"),
     ("Montage", "Carte microSD d'endurance 16 à 32 Go", 1, DIGITEC, "", digitec("SanDisk High Endurance microSD"), ""),
@@ -364,6 +376,8 @@ EXTRA = [  # section, designation, qty, supplier, reference, link, note
      "Schurter FEU (référence proposée)"),
     ("Façade et connectique", "Traversée Ethernet format D", 1, MOUSER, "NE8FDP", mouser("NE8FDP"), "Neutrik"),
     ("Façade et connectique", "Traversée USB format D", 1, MOUSER, "NAUSB-W", mouser("NAUSB-W"), "Neutrik"),
+    ("Façade et connectique", "Cordons courts du Pi aux traversées : RJ45 0,25 m et USB-A mâle-mâle 0,3 m", 1, DIGITEC, "",
+     digitec("Patchkabel 0.25m"), "un de chaque"),
     ("Façade et connectique", "Boutons aluminium, axe 6 mm méplat (10 pots et encodeur)", 11, TT, "", tt("knob"), ""),
     ("Mécanique", "Châssis acier 1,5 mm, découpe et 6 plis", 1, XOMETRY, "chassis_developpe.dxf", "https://www.xometry.eu/",
      "fichiers dans mech/out/dxf/"),

@@ -57,11 +57,11 @@ ITEMS = [
     ("Alimentation HT", "C101, C102", "Électrolytique 470 µF 350 V (B+1, deux en série)", "F&T 470/350", TT, "", 2, 12.00, 0.19, "EUR", E, ""),
     ("Alimentation HT", "C103, C104", "Électrolytique 220 µF 350 V (B+2, deux en série)", "F&T 220/350 axial", TT,
      "https://www.tubetown.net/ttstore/en/f-t-220-f-350-volt-axial.html", 2, 6.65, 0.19, "EUR", R, ""),
-    ("Alimentation HT", "C105–C107", "Électrolytique 47 µF 550 V (B+3 à B+5)", "TAD MECAP47-550", TAD,
+    ("Alimentation HT", "C105, C108, C109", "Électrolytique 47 µF 550 V (B+3, cellules du buffer et de la White CF)", "TAD MECAP47-550", TAD,
      "https://www.tubeampdoctor.com/en/electrolytic-capacitor-for-marshall-47uf-at-550v-pcb-mount", 3, 12.60, 0.19, "EUR", R,
      "Lampes froides, ces nœuds montent vers 535 V : 550 V minimum"),
-    ("Alimentation HT", "C108–C110", "Film 10 µF 630 V (cellules dédiées), à la place d'électrolytiques 550 V introuvables", "MKP radial", ELEC,
-     "", 3, 8.00, 0.0, "EUR", E, ""),
+    ("Alimentation HT", "C106, C107, C110", "Film 10 µF 630 V (B+4, B+5, cellule de l'étage supplémentaire), à la place "
+     "d'électrolytiques 550 V introuvables", "MKP radial", ELEC, "", 3, 8.00, 0.0, "EUR", E, ""),
     ("Alimentation HT", "R124, R128, C113, C114", "Surélévation des filaments (+62 V, +99 V) : 2 × 330 k 3 W, 47 µF 100 V et 160 V",
      "", TT, "", 1, 5.00, 0.19, "EUR", E, "Le TT-SLO100 a des enroulements 6,3 V à point milieu : pas de point milieu artificiel"),
     ("Alimentation HT", "D101–D105", "Diodes UF4007 (HT) et 1N4007 (polarisation)", "", TT, "", 5, 0.15, 0.19, "EUR", E, ""),
@@ -69,8 +69,8 @@ ITEMS = [
     ("Alimentation HT", "", "Polarisation : 2 × 100 µF 160 V, 4 ajustables 25 k, 4 × 1 Ω 1 %", "", TT, "", 1, 9.00, 0.19, "EUR", E,
      "Prise 60 V du transfo d'alimentation ; réglage de −43 à −66 V"),
 
-    ("Préampli et déphaseur", "", "Résistances couche métal 1/2 W 1 % (toute la tête)", "", TT, "", 79, 0.12, 0.19, "EUR", E,
-     "Liste exacte par valeur : kicad/nomenclature_kicad.csv"),
+    ("Préampli et déphaseur", "", "Résistances couche métal 1/2 W 1 % (toute la tête)", "", TT, "", 77, 0.12, 0.19, "EUR", E,
+     "Liste exacte par valeur : kicad/nomenclature_kicad.csv ; les 4 × 1 Ω sont comptées avec la polarisation"),
     ("Préampli et déphaseur", "", "Résistances 1–3 W (cathodes de V3A et V6A, plaque de V6B, White CF, écrans)", "", TT, "", 8, 0.40,
      0.19, "EUR", E, ""),
     ("Préampli et déphaseur", "", "Condensateurs film 400–630 V", "", TT, "", 21, 1.00, 0.19, "EUR", E,
@@ -298,12 +298,6 @@ c = sy.cell(row=row, column=2, value=f"=SUM(B{s0}:B{s1})")
 c.number_format, c.font = NUM0, BOLD
 net_row = row
 row += 2
-lines = [
-    ("En CHF", f"=B{net_row}*{EUR_CHF}"),
-    ("+ TVA suisse à l'importation", f"=B{row}*{VAT_CH}"),
-    ("+ Port et dédouanement (tableau ci-dessous)", None),
-    ("+ Imprévus", None),
-]
 chf_row = row
 sy.cell(row=row, column=1, value="Tête : composants, en CHF").font = BLACK
 c = sy.cell(row=row, column=2, value=f"=B{net_row}*{EUR_CHF}")
@@ -366,4 +360,5 @@ sy.cell(row=row + 1, column=1, value="Non compris : robot de micro, micro, outil
 
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nomenclature_tete_100W.xlsx")
 wb.save(out)
-print(out, last)
+n_cab = sum(1 for it in ITEMS if it[0].startswith("Baffle"))
+print(out, f"{len(ITEMS)} lignes ({len(ITEMS) - n_cab} pour la tête, {n_cab} pour le baffle)")

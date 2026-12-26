@@ -16,12 +16,15 @@ Conception en cours. Rien n'est encore construit ni mesuré : tout ce qui suit e
 |---|---|---|
 | Dossier de conception | choix, calculs, résultats de simulation, câblage, mise en route | [`docs/conception.md`](docs/conception.md) |
 | Simulation | modèle ngspice complet (préampli, tone stack, puissance, alimentation réelle, commutations, bruit), TS808 et HM-2, premiers calculs en Python | [`spice/`](spice/), [`sim/`](sim/) |
-| Schéma | KiCad 7, 9 feuilles, 668 composants, vérifié automatiquement contre le modèle SPICE | [`kicad/`](kicad/) |
-| Nomenclature | 83 lignes sourcées, environ 2 120 CHF pour la tête ; liste de commande complète (668 composants, liens, livraison en Suisse) | [`bom/`](bom/) |
+| Schéma | KiCad 7, 9 feuilles, 668 composants, vérifié automatiquement contre les modèles SPICE (ampli, TS808, HM-2) | [`kicad/`](kicad/) |
+| Nomenclature | 82 lignes sourcées (79 pour la tête, 3 pour le baffle), environ 2 120 CHF pour la tête ; liste de commande complète (668 composants, liens, livraison en Suisse) | [`bom/`](bom/) |
 | Châssis | plans PDF, DXF de découpe laser, rendus | [`mech/`](mech/) |
 | Robot de micro | modèle CadQuery paramétrique, STEP et STL des pièces imprimées, contrôle d'interférence, maquette 3D | [`robot/`](robot/) |
+| Écoute simulée | riff de synthèse dans toute la chaîne (pédales, tête, charge HP) ; sert à évaluer une proposition non intégrée : le retour de la HM-2 après le préampli | [`sound/`](sound/) |
 
-Révision 0.2 du schéma (8 novembre 2026) : Raspberry Pi 4 comme contrôleur unique, entrée TS808 ∥ HM-2 dosée par VCA avec un bouton Blend motorisé, noise gate analogique après le préampli, plus aucun composant CMS à souder. L'historique des choix est dans les commits.
+Révision 0.3 du schéma (26 décembre 2026) : réglages de la TS et de la HM-2 par échelles de résistances et multiplexeurs, treble et presence sur des 100 kΩ lin, repères recoupés avec la liste de commande et le châssis (dixième bouton en façade, embases Ethernet et robot à l'arrière). La révision 0.2 (8 novembre 2026) avait apporté le Raspberry Pi 4 comme contrôleur unique, l'entrée TS808 ∥ HM-2 dosée par VCA avec un bouton Blend motorisé, le noise gate analogique après le préampli, et la fin des composants CMS. L'historique des choix est dans les commits.
+
+**Point ouvert important.** Le contrôle de décembre 2026 montre que le tone stack divisé par 10 et les masters dépassent les limites des potentiomètres motorisés ALPS (50 V AC, 0,05 W par piste) dès que le canal OD sature : jusqu'à dix fois la charge admise sur le mid. Un remède est chiffré mais pas encore reporté sur le schéma (`spice/pots_stress.py`, `spice/stack_level_test.py`, section Vérification du dossier).
 
 ## Architecture
 
@@ -43,6 +46,7 @@ kicad/    générateur (kgen.py, slo_sch.py) et vérificateur (check_sch.py) du 
 bom/      nomenclature sourcée (xlsx), liste de commande (commande_suisse.xlsx, mouser_import.csv) et leurs générateurs
 mech/     châssis : géométrie, plans PDF, DXF de découpe, rendus
 robot/    robot de micro : CAO, pièces STEP et STL, contrôles, maquette 3D (web/robot_micro.html)
+sound/    écoute simulée : riff de synthèse, chaîne complète, comparaison des mélanges avant et après le préampli
 tools/    mise en forme de l'export du dossier de conception
 ```
 
@@ -58,6 +62,7 @@ cd bom   && python3 build_commande.py             # liste de commande par fourni
 cd mech  && python3 render.py && python3 export.py out/rendu_facade.png
 cd robot && python3 robot_cad.py && python3 collide.py && python3 masses.py \
          && python3 build_viewer.py out/meshes.json web/robot_micro.html
+cd sound && python3 pedals.py && python3 render.py && python3 analyse.py && python3 figure.py   # une heure environ
 ```
 
 Le schéma est écrit par programme : on modifie `kicad/slo_sch.py`, on régénère, puis `check_sch.py` compare chaque composant au modèle SPICE (nœuds et valeurs). Les fichiers KiCad s'ouvrent aussi directement dans l'éditeur.
